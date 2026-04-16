@@ -1,0 +1,58 @@
+@model PagedResult<GroupDTO>
+
+<div class="table-responsive">
+    <table class="table table-hover table-striped shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>اسم المجموعة</th>
+                <th>المعلم</th>
+                <th>المادة</th>
+                <th>السعر</th>
+                <th>أقصى عدد</th>
+                <th>التحصيل</th>
+                <th>العمليات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items != null && Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.TeacherName</td>
+                        <td>@item.SubjectName</td>
+                        <td>@item.Price.ToString("C")</td>
+                        <td>@item.MaxStudents</td>
+                        <td>@item.BillingType.ToString()</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning">✏️ تعديل</a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info">👁️ تفاصيل</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">🗑️ حذف</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">لا توجد مجموعات حالياً</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- 📄 Pagination -->
+<nav>
+    <ul class="pagination justify-content-center">
+        @for (int i = 1; i <= Math.Ceiling((double)Model.TotalCount / Model.PageSize); i++)
+        {
+            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                <a class="page-link page-btn" href="#" data-page="@i">@i</a>
+            </li>
+        }
+    </ul>
+</nav>

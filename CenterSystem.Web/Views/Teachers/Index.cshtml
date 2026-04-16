@@ -1,0 +1,39 @@
+﻿@model List<TeacherDTO>
+
+<h2 class="mb-4">👨‍🏫 المدرسين</h2>
+
+<a asp-action="Create" class="btn btn-success mb-3">➕ إضافة مدرس</a>
+
+<table class="table table-hover text-center">
+    <thead class="table-dark">
+        <tr>
+            <th>الاسم</th>
+            <th>الموبايل</th>
+            <th>المادة</th>
+            <th>% نسبة الربح</th>
+            <th>عدد الجروبات</th>
+            <th>الإجراءات</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var t in Model)
+        {
+            <tr>
+                <td>@t.Name</td>
+                <td>@t.Phone</td>
+                <td>@t.SubjectName</td>
+                <td>@t.ProfitPercentage %</td>
+                <td>@t.GroupsCount</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-warning btn-sm">تعديل</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-danger btn-sm">حذف</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

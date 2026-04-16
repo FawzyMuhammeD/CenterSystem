@@ -1,0 +1,120 @@
+﻿@model DashboardDTO
+
+<h2 class="mb-4">📊 لوحة التحكم</h2>
+
+<div class="row">
+
+    <!-- 💰 Total Revenue -->
+    <div class="col-md-3">
+        <div class="card bg-dark text-white p-3">
+            <h5>إجمالي الفواتير</h5>
+            <h3>@Model.TotalRevenue جنيه</h3>
+        </div>
+    </div>
+
+    <!-- 💵 Paid -->
+    <div class="col-md-3">
+        <div class="card bg-success text-white p-3">
+            <h5>المدفوع</h5>
+            <h3>@Model.TotalPaid جنيه</h3>
+        </div>
+    </div>
+
+    <!-- ❗ Remaining -->
+    <div class="col-md-3">
+        <div class="card bg-danger text-white p-3">
+            <h5>المتبقي</h5>
+            <h3>@Model.TotalRemaining جنيه</h3>
+        </div>
+    </div>
+
+    <!-- 👨‍🎓 Students -->
+    <div class="col-md-3">
+        <div class="card bg-primary text-white p-3">
+            <h5>عدد الطلاب</h5>
+            <h3>@Model.StudentsCount</h3>
+        </div>
+    </div>
+
+</div>
+
+<hr />
+
+<!-- 📈 Charts -->
+<div class="row mt-4">
+
+    <div class="col-md-6">
+        <canvas id="revenueChart"></canvas>
+    </div>
+
+    <div class="col-md-6">
+        <canvas id="attendanceChart"></canvas>
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        let revenueChart;
+        let attendanceChart;
+
+        function loadCharts(data) {
+
+            const revenueLabels = data.revenueChart.map(x => x.label);
+            const revenueValues = data.revenueChart.map(x => x.value);
+
+            const attendanceLabels = data.attendanceChart.map(x => x.label);
+            const attendanceValues = data.attendanceChart.map(x => x.value);
+
+            if (revenueChart) revenueChart.destroy();
+            if (attendanceChart) attendanceChart.destroy();
+
+            revenueChart = new Chart(document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: revenueLabels,
+                    datasets: [{
+                        label: 'الإيرادات',
+                        data: revenueValues
+                    }]
+                }
+            });
+
+            attendanceChart = new Chart(document.getElementById('attendanceChart'), {
+                type: 'bar',
+                data: {
+                    labels: attendanceLabels,
+                    datasets: [{
+                        label: 'الحضور',
+                        data: attendanceValues
+                    }]
+                }
+            });
+        }
+
+        // 🔥 أول تحميل
+        loadCharts(@Html.Raw(Json.Serialize(Model)));
+
+        // 🔥 Real-Time كل 5 ثواني
+        setInterval(() => {
+
+            $.get('/Dashboard/GetData', function (data) {
+
+                // تحديث الأرقام
+                $(".bg-dark h3").text(data.totalRevenue + " جنيه");
+                $(".bg-success h3").text(data.totalPaid + " جنيه");
+                $(".bg-danger h3").text(data.totalRemaining + " جنيه");
+
+                loadCharts(data);
+
+            });
+
+        }, 5000);
+
+    </script>
+
+}

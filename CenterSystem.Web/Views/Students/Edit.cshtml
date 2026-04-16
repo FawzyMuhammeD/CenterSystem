@@ -1,0 +1,30 @@
+﻿@model StudentDTO
+
+<h2 class="mb-4">✏️ تعديل بيانات الطالب</h2>
+
+<form asp-action="Edit" class="card p-4 shadow">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label>الاسم</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>الموبايل</label>
+        <input asp-for="Phone" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>ولي الأمر</label>
+        <input asp-for="ParentPhone" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>الصف</label>
+        <input asp-for="Grade" class="form-control" />
+    </div>
+
+    <button class="btn btn-warning">تحديث</button>
+    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+</form>

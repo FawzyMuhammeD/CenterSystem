@@ -1,0 +1,57 @@
+@model PagedResult<GroupDTO>
+
+@{
+    ViewData["Title"] = "قائمة المجموعات";
+}
+
+<h2 class="mb-4">📚 قائمة المجموعات</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <!-- 🔍 Search -->
+    <input type="text" id="searchInput" value="@ViewBag.Search"
+           placeholder="🔍 ابحث عن مجموعة أو معلم أو مادة..."
+           class="form-control w-25" />
+
+    <!-- ➕ Add -->
+    <a asp-action="Create" class="btn btn-success">
+        ➕ إضافة مجموعة جديدة
+    </a>
+</div>
+
+<!-- 🔥 Table Container -->
+<div id="groupsTable">
+    @await Html.PartialAsync("_GroupTable", Model)
+</div>
+
+@section Scripts {
+    <script>
+        let timeout = null;
+
+        // 🔍 Live Search
+        $("#searchInput").on("keyup", function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => {
+                loadData(1);
+            }, 400);
+        });
+
+        // 📄 Pagination Click
+        $(document).on("click", ".page-btn", function (e) {
+            e.preventDefault();
+            let page = $(this).data("page");
+            loadData(page);
+        });
+
+        // 🔥 AJAX Loader
+        function loadData(page) {
+            let searchValue = $("#searchInput").val();
+            $.ajax({
+                url: '/Groups/Search',
+                data: { search: searchValue, page: page },
+                success: function (result) {
+                    $("#groupsTable").html(result);
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,10 @@
+﻿@model StudentDTO
+
+<div class="card p-4 shadow">
+    <h3>📄 بيانات الطالب</h3>
+
+    <p><strong>الاسم:</strong> @Model.Name</p>
+    <p><strong>الموبايل:</strong> @Model.Phone</p>
+    <p><strong>الصف:</strong> @Model.Grade</p>
+    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+</div>

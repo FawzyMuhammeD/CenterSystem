@@ -1,0 +1,48 @@
+@model GroupDTO
+
+@{
+    ViewData["Title"] = "تفاصيل المجموعة";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">👁️ تفاصيل المجموعة: @Model.Name</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.Name):</div>
+                    <div class="col-sm-8 text-primary font-weight-bold">@Model.Name</div>
+                </div>
+                <hr />
+                <div class="row mb-3">
+                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.TeacherName):</div>
+                    <div class="col-sm-8">@Model.TeacherName</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.SubjectName):</div>
+                    <div class="col-sm-8">@Model.SubjectName</div>
+                </div>
+                <hr />
+                <div class="row mb-3">
+                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.Price):</div>
+                    <div class="col-sm-8 text-success font-weight-bold">@Model.Price.ToString("C")</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.BillingType):</div>
+                    <div class="col-sm-8"><span class="badge bg-secondary">@Model.BillingType.ToString()</span></div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.MaxStudents):</div>
+                    <div class="col-sm-8">@Model.MaxStudents</div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning px-4">✏️ تعديل</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">⬅️ العودة للقائمة</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

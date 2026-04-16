@@ -1,0 +1,86 @@
+@model GroupDTO
+@using CenterSystem.Domain.Enums
+
+@{
+    ViewData["Title"] = "إضافة مجموعة جديدة";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">➕ إضافة مجموعة جديدة</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label font-weight-bold"></label>
+                            <input asp-for="Name" class="form-control" placeholder="أدخل اسم المجموعة" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="BillingType" class="form-label font-weight-bold"></label>
+                            <select asp-for="BillingType" class="form-select" asp-items="Html.GetEnumSelectList<BillingType>()">
+                                <option value="">-- اختر نوع التحصيل --</option>
+                            </select>
+                            <span asp-validation-for="BillingType" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="TeacherId" class="form-label font-weight-bold"></label>
+                            <select asp-for="TeacherId" class="form-select" asp-items="ViewBag.Teachers">
+                                <option value="">-- اختر المعلم --</option>
+                            </select>
+                            <span asp-validation-for="TeacherId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SubjectId" class="form-label font-weight-bold"></label>
+                            <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects">
+                                <option value="">-- اختر المادة --</option>
+                            </select>
+                            <span asp-validation-for="SubjectId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="Price" class="form-label font-weight-bold"></label>
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="PricePerSession" class="form-label font-weight-bold"></label>
+                            <input asp-for="PricePerSession" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="PricePerSession" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="MonthlyFee" class="form-label font-weight-bold"></label>
+                            <input asp-for="MonthlyFee" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="MonthlyFee" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaxStudents" class="form-label font-weight-bold"></label>
+                        <input asp-for="MaxStudents" class="form-control" type="number" />
+                        <span asp-validation-for="MaxStudents" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="submit" class="btn btn-success px-5">✅ حفظ المجموعة</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">⬅️ العودة للقائمة</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

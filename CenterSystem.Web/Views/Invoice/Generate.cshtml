@@ -1,0 +1,179 @@
+﻿@{
+    ViewData["Title"] = "إنشاء فاتورة";
+}
+
+<h2 class="mb-4">🧾 إنشاء فاتورة</h2>
+
+<form asp-action="Generate" method="post" class="card p-4 shadow">
+
+    <!-- 👨‍🎓 Student -->
+    <div class="mb-3">
+        <label class="form-label">الطالب</label>
+        <select name="studentId" class="form-select" required>
+            <option value="">-- اختر الطالب --</option>
+
+            @foreach (var s in ViewBag.Students)
+            {
+            <option value="@s.Id">@s.Name</option>
+            }
+        </select>
+    </div>
+
+    <!-- 📚 Group -->
+    <div class="mb-3">
+        <label class="form-label">المجموعة</label>
+        <select name="groupId" class="form-select" required>
+            <option value="">-- اختر المجموعة --</option>
+
+            @foreach (var g in ViewBag.Groups)
+            {
+            <option value="@g.Id">@g.Name</option>
+            }
+        </select>
+    </div>
+
+    <!-- 📅 Date Range -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">من</label>
+            <input type="date" name="from" class="form-control" required />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">إلى</label>
+            <input type="date" name="to" class="form-control" required />
+        </div>
+    </div>
+
+    <hr />
+
+    <h4>🧾 معاينة الفاتورة</h4>
+
+    <div class="card p-3">
+
+        <p>📚 عدد الحصص: <span id="sessions">0</span></p>
+        <p>💰 السعر المتوقع: <span id="total">0</span> جنيه</p>
+
+        <table class="table table-sm text-center">
+            <thead>
+                <tr>
+                    <th>الوصف</th>
+                    <th>السعر</th>
+                </tr>
+            </thead>
+
+            <tbody id="itemsTable">
+            </tbody>
+        </table>
+
+    </div>
+
+    <hr />
+
+    <h4>💳 الدفع</h4>
+
+    <div class="card p-3">
+
+        <label>المبلغ المدفوع</label>
+        <input type="number" id="paymentAmount" class="form-control" />
+
+        <button id="payBtn" class="btn btn-success mt-3 w-100">
+            💰 دفع + إنشاء الفاتورة
+        </button>
+
+    </div>
+
+</form>
+@section Scripts {
+
+    <script>
+    function loadPreview() {
+
+        let studentId = $("select[name='studentId']").val();
+        let groupId = $("select[name='groupId']").val();
+        let from = $("input[name='from']").val();
+        let to = $("input[name='to']").val();
+
+        if (!studentId || !groupId || !from || !to)
+            return;
+
+        $.ajax({
+            url: '/Invoice/Preview',
+            data: {
+                studentId: studentId,
+                groupId: groupId,
+                from: from,
+                to: to
+            },
+            success: function (res) {
+
+                $("#sessions").text(res.sessions);
+                $("#total").text(res.total);
+
+                let rows = "";
+                res.items.forEach(i => {
+                    rows += `<tr>
+                                <td>${i.description}</td>
+                                <td>${i.amount} جنيه</td>
+                             </tr>`;
+                });
+
+                $("#itemsTable").html(rows);
+            }
+        });
+    }
+
+        $("#payBtn").click(function () {
+
+            let studentId = $("select[name='studentId']").val();
+            let groupId = $("select[name='groupId']").val();
+            let from = $("input[name='from']").val();
+            let to = $("input[name='to']").val();
+            let amount = parseFloat($("#paymentAmount").val());
+
+            let total = parseFloat($("#total").text());
+
+            // 🔴 Validation
+            if (!studentId || !groupId || !from || !to) {
+                alert("اكمل البيانات الأول");
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                alert("ادخل مبلغ صحيح");
+                return;
+            }
+
+            if (amount > total) {
+                alert("المبلغ أكبر من الإجمالي");
+                return;
+            }
+
+            $.ajax({
+                url: '/Invoice/CreateWithPayment',
+                type: 'POST',
+                data: {
+                    studentId: studentId,
+                    groupId: groupId,
+                    from: from,
+                    to: to,
+                    amount: amount
+                },
+                success: function (res) {
+
+                    alert("✅ تم الدفع وإنشاء الفاتورة");
+
+                    window.location.href = "/Invoice/Index";
+                }
+            });
+
+        });
+            
+
+    // 🔥 لما أي حاجة تتغير
+    $("select, input").on("change", function () {
+        loadPreview();
+    });
+
+    </script>
+}

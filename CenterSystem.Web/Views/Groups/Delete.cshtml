@@ -1,0 +1,31 @@
+@model GroupDTO
+
+@{
+    ViewData["Title"] = "حذف المجموعة";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-danger">
+            <div class="card-header bg-danger text-white text-center">
+                <h4 class="mb-0">⚠️ تأكيد الحذف</h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="lead">هل أنت متأكد من رغبتك في حذف المجموعة التالية؟</p>
+                <div class="alert alert-secondary">
+                    <h3 class="text-danger">@Model.Name</h3>
+                    <p class="mb-0"><strong>المعلم:</strong> @Model.TeacherName</p>
+                    <p class="mb-0"><strong>المادة:</strong> @Model.SubjectName</p>
+                </div>
+                
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex justify-content-around mt-4">
+                        <button type="submit" class="btn btn-danger px-5">🗑️ نعم، تأكيد الحذف</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary px-5">❌ إلغاء</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

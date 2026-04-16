@@ -1,0 +1,15 @@
+﻿@model StudentDTO
+
+<div class="card p-4 shadow text-center">
+    <h3 class="text-danger">⚠️ هل أنت متأكد من حذف الطالب؟</h3>
+
+    <p>@Model.Name</p>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+
+        <button class="btn btn-danger">حذف</button>
+        <a asp-action="Index" class="btn btn-secondary">إلغاء</a>
+        <a asp-action="Index" class="btn btn-secondary">رجوع</a>
+    </form>
+</div>

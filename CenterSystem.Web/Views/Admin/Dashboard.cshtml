@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "لوحة التحكم";
+}
+
+<h2 class="mb-4">📊 لوحة التحكم</h2>
+
+<div class="row mb-4">
+
+    <!-- Total Students -->
+    <div class="col-md-4">
+        <div class="card text-center shadow p-3">
+            <h5>عدد الطلاب</h5>
+            <h2 class="text-primary">@ViewBag.TotalStudents</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🔥 Chart -->
+<div class="card p-4 shadow">
+    <h5 class="mb-3">توزيع الطلاب حسب الصف</h5>
+    <canvas id="studentsChart"></canvas>
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const labels = @Html.Raw(Json.Serialize(ViewBag.Grades));
+        const data = @Html.Raw(Json.Serialize(ViewBag.Counts));
+
+        const ctx = document.getElementById('studentsChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'عدد الطلاب',
+                    data: data,
+                    borderWidth: 1
+                }]
+            }
+        });
+    </script>
+
+}

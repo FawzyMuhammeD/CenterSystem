@@ -1,0 +1,86 @@
+﻿@model InvoiceDTO
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+
+        .invoice-box {
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #eee;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 120px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            table td {
+                padding: 8px;
+                border: 1px solid #ddd;
+            }
+
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="invoice-box">
+
+        <div class="title">
+            <img src="~/images/logo.png" class="logo" />
+            <h2>📚 سنتر الدروس</h2>
+            <h4>فاتورة</h4>
+        </div>
+
+        <p><strong>الطالب:</strong> @Model.StudentName</p>
+        <p><strong>الفترة:</strong> @Model.From.ToShortDateString() - @Model.To.ToShortDateString()</p>
+
+        <hr />
+
+        <table>
+            <thead>
+                <tr>
+                    <td>الوصف</td>
+                    <td>السعر</td>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Decription</td>
+                        <td>@item.Amount جنيه</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <p class="total">الإجمالي: @Model.Total جنيه</p>
+        <p>المدفوع: @Model.Paid جنيه</p>
+        <p>المتبقي: @Model.Remaining جنيه</p>
+
+    </div>
+
+</body>
+</html>

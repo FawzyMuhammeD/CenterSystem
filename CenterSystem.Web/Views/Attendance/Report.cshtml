@@ -1,0 +1,44 @@
+﻿<h2 class="mb-4">📊 تقرير الحضور</h2>
+
+<div class="row mb-3">
+
+    <div class="col-md-3">
+        <input type="number" id="groupId" class="form-control" placeholder="Group Id" />
+    </div>
+
+    <div class="col-md-3">
+        <input type="date" id="fromDate" class="form-control" />
+    </div>
+
+    <div class="col-md-3">
+        <input type="date" id="toDate" class="form-control" />
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100" onclick="loadReport()">📊 عرض التقرير</button>
+    </div>
+
+</div>
+
+<div id="reportContainer"></div>
+
+@section Scripts {
+    <script>
+
+        function loadReport() {
+
+            let groupId = $("#groupId").val();
+            let from = $("#fromDate").val();
+            let to = $("#toDate").val();
+
+            $.ajax({
+                url: '/Attendance/ReportResult',
+                data: { groupId: groupId, from: from, to: to },
+                success: function (res) {
+                    $("#reportContainer").html(res);
+                }
+            });
+        }
+
+    </script>
+}

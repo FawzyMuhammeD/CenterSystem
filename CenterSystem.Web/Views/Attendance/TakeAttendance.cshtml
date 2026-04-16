@@ -1,0 +1,67 @@
+﻿<h2 class="mb-4">📅 تسجيل الحضور</h2>
+
+<div class="mb-3">
+    <button type="button" id="checkAll" class="btn btn-success btn-sm">
+        ✔ تحديد الكل
+    </button>
+
+    <button type="button" id="uncheckAll" class="btn btn-secondary btn-sm">
+        ✖ إلغاء الكل
+    </button>
+</div>
+
+<form method="post">
+
+    <table class="table table-bordered text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>الطالب</th>
+                <th>
+                    حضور
+                    <input type="checkbox" id="masterCheck" />
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model[i].StudentName
+                        <input type="hidden" name="[@i].StudentId" value="@Model[i].StudentId" />
+                        <input type="hidden" name="[@i].GroupId" value="@Model[i].GroupId" />
+                    </td>
+
+                    <td>
+                        <input type="checkbox" class="student-check" name="[@i].IsPresent" value="true" @(Model[i].IsPresent ? "checked" : "") />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button class="btn btn-primary">💾 حفظ الحضور</button>
+
+</form>
+
+@section Scripts {
+    <script>
+
+        // زرار تحديد الكل
+        $("#checkAll").click(function () {
+            $(".student-check").prop("checked", true);
+        });
+
+        // زرار إلغاء
+        $("#uncheckAll").click(function () {
+            $(".student-check").prop("checked", false);
+        });
+
+        // checkbox الرئيسي
+        $("#masterCheck").change(function () {
+            $(".student-check").prop("checked", $(this).prop("checked"));
+        });
+
+    </script>
+}

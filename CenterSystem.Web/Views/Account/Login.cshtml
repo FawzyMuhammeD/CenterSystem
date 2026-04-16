@@ -1,0 +1,22 @@
+﻿@model LoginViewModel
+
+<h2 class="mb-4">🔐 تسجيل الدخول</h2>
+
+<div asp-validation-summary="All" class="text-danger"></div>
+<form asp-action="Login" method="post" class="w-50 mx-auto">
+
+    <div class="mb-3">
+        <label>الإيميل</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>الباسورد</label>
+        <input asp-for="Password" type="password" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">
+        دخول
+    </button>
+
+</form>

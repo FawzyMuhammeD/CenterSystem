@@ -1,0 +1,59 @@
+﻿@model List<AttendanceReportDTO>
+
+<table class="table table-bordered text-center">
+
+    <thead class="table-dark">
+        <tr>
+            <th>الطالب</th>
+            <th>عدد الأيام</th>
+            <th>حضور</th>
+            <th>غياب</th>
+            <th>النسبة</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.StudentName</td>
+                <td>@item.TotalDays</td>
+                <td class="text-success">@item.PresentDays</td>
+                <td class="text-danger">@item.AbsentDays</td>
+
+                <td>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                             style="width:@item.AttendancePercentage%">
+                            @item.AttendancePercentage.ToString("0") %
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
+<canvas id="chart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>    
+    function renderChart(data) {
+
+        const labels = data.map(x => x.studentName);
+        const values = data.map(x => x.attendancePercentage);
+
+        new Chart(document.getElementById("chart"), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'نسبة الحضور',
+                    data: values
+                }]
+            }
+        });
+    }
+</script>

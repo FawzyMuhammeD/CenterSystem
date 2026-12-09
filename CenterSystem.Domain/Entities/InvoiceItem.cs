@@ -10,9 +10,9 @@ namespace CenterSystem.Domain.Entities
     {
         public int InvoiceId { get; set; }
 
-        public string Description { get; set; }
+        public string? Description { get; set; }
         public decimal Amount { get; set; }
 
-        public virtual Invoice Invoice { get; set; }
+        public virtual Invoice? Invoice { get; set; }
     }
 }

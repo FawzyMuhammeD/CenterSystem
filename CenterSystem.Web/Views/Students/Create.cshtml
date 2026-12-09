@@ -1,32 +1,59 @@
-﻿@model StudentDTO
+@model CreateStudentDTO
 
-<h2 class="mb-4">➕ إضافة طالب جديد</h2>
+@{
+    ViewData["Title"] = "إضافة طالب";
+}
 
-<form asp-action="Create" class="card p-4 shadow">
-
-    <div class="mb-3">
-        <label class="form-label">الاسم</label>
-        <input asp-for="Name" class="form-control" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-user-plus"></i>
     </div>
+    <h1 class="page-header-title">إضافة طالب جديد</h1>
+    <p class="page-header-subtitle">سجل بيانات الطالب في قاعدة بيانات السنتر التعليمي</p>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label">رقم الموبايل</label>
-        <input asp-for="Phone" class="form-control" />
-        <span asp-validation-for="Phone" class="text-danger"></span>
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+        <div class="form-card">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 rounded-3 mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"><i class="fas fa-user text-primary"></i> اسم الطالب</label>
+                    <input asp-for="Name" class="form-control" placeholder="أدخل اسم الطالب ثلاثي أو رباعي..." autofocus />
+                    <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"><i class="fas fa-phone text-primary"></i> رقم هاتف الطالب</label>
+                        <input asp-for="Phone" class="form-control phone-ltr" placeholder="01xxxxxxxxx" />
+                        <span asp-validation-for="Phone" class="text-danger small mt-1 d-block"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ParentPhone" class="form-label"><i class="fas fa-phone-volume text-primary"></i> رقم هاتف ولي الأمر</label>
+                        <input asp-for="ParentPhone" class="form-control phone-ltr" placeholder="01xxxxxxxxx" />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Grade" class="form-label"><i class="fas fa-layer-group text-primary"></i> الصف الدراسي</label>
+                    <input asp-for="Grade" class="form-control" placeholder="مثال: الصف الأول الثانوي، الثالث الإعدادي..." />
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-secondary-outline">
+                        <i class="fas fa-arrow-right me-1"></i> العودة للقائمة
+                    </a>
+                    <button type="submit" class="btn btn-primary-gradient px-4">
+                        <i class="fas fa-save me-1"></i> حفظ بيانات الطالب
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label">رقم ولي الأمر</label>
-        <input asp-for="ParentPhone" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label">الصف الدراسي</label>
-        <input asp-for="Grade" class="form-control" />
-    </div>
-
-    <button type="submit" class="btn btn-success">💾 حفظ</button>
-    <a asp-action="Index" class="btn btn-secondary">رجوع</a>
-
-</form>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

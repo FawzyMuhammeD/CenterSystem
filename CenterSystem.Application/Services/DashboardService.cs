@@ -1,11 +1,6 @@
-﻿using CenterSystem.Application.DTOs;
+using CenterSystem.Application.DTOs;
 using CenterSystem.Application.Interfaces;
-using CenterSystem.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace CenterSystem.Application.Services
 {
@@ -20,30 +15,61 @@ namespace CenterSystem.Application.Services
 
         public async Task<DashboardDTO> GetDataAsync()
         {
-            var invoices = await _unitOfWork.Invoices.GetAllAsync();
-            var payments = await _unitOfWork.Payments.GetAllAsync();
-            var students = await _unitOfWork.Students.GetAllAsync();
-            var attendance = await _unitOfWork.Attendances.GetAllAsync();
+            var total = await _unitOfWork.Invoices
+                .GetQueryable()
+                .AsNoTracking()
+                .SumAsync(i => (decimal?)i.TotalAmount) ?? 0;
+            var paid = await _unitOfWork.Payments
+                .GetQueryable()
+                .AsNoTracking()
+                .SumAsync(p => (decimal?)p.Amount) ?? 0;
+            var studentsCount = await _unitOfWork.Students
+                .GetQueryable()
+                .AsNoTracking()
+                .CountAsync();
+            var invoicesCount = await _unitOfWork.Invoices
+                .GetQueryable()
+                .AsNoTracking()
+                .CountAsync();
+            var teachercount = await _unitOfWork.Teachers
+                .GetQueryable()
+                .AsNoTracking()
+                .CountAsync();
 
-            var total = invoices.Sum(i => i.TotalAmount);
-            var paid = payments.Sum(p => p.Amount);
-
-            // 📊 Revenue per day
-            var revenueChart = invoices
+            
+            var revenueData = await _unitOfWork.Invoices.GetQueryable()
                 .GroupBy(i => i.CreatedAt.Date)
-                .Select(g => new ChartItemDTO
+                .AsNoTracking()
+                .Select(g => new
                 {
-                    Label = g.Key.ToString("MM-dd"),
+                    Date = g.Key,
                     Value = g.Sum(x => x.TotalAmount)
+                })
+                .ToListAsync();
+
+            var revenueChart = revenueData
+                .Select(x => new ChartItemDTO
+                {
+                    Label = x.Date.ToString("MM-dd"),
+                    Value = x.Value
                 }).ToList();
 
-            // 📊 Attendance per day
-            var attendanceChart = attendance
+            var attendanceData = await _unitOfWork.Attendances.
+                 GetQueryable()
                 .GroupBy(a => a.Date.Date)
-                .Select(g => new ChartItemDTO
+                .AsNoTracking()
+                .Select(g => new
                 {
-                    Label = g.Key.ToString("MM-dd"),
+                    Date = g.Key,
                     Value = g.Count(x => x.IsPresent)
+                })
+                .ToListAsync();
+
+            var attendanceChart = attendanceData
+                .Select(x => new ChartItemDTO
+                {
+                    Label = x.Date.ToString("MM-dd"),
+                    Value = x.Value
                 }).ToList();
 
             return new DashboardDTO
@@ -51,10 +77,10 @@ namespace CenterSystem.Application.Services
                 TotalRevenue = total,
                 TotalPaid = paid,
                 TotalRemaining = total - paid,
-
-                StudentsCount = students.Count(),
-                InvoicesCount = invoices.Count(),
-
+                StudentsCount = studentsCount,
+                TeacherCount = teachercount,
+                InvoicesCount = invoicesCount,
+                Chart = new List<ChartItemDTO>(), 
                 RevenueChart = revenueChart,
                 AttendanceChart = attendanceChart
             };

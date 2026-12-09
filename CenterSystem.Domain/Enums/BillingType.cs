@@ -15,7 +15,7 @@ namespace CenterSystem.Domain.Enums
         [Display(Name = "اشتراك شهري")]
         Monthly = 2,
 
-        [Display(Name = "نظام هجين")]
+        [Display(Name = "اشتراك زيادة لو زود حصص")]
         Hybrid = 3
     }
 }

@@ -1,25 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace CenterSystem.Application.DTOs
 {
     public class InvoiceDTO
     {
-        public int InvoiceId { get; set; }
+        public int Id { get; set; }
+        public int StudentId { get; set; }
+        public string StudentName { get; set; } = string.Empty;
+        public int GroupId { get; set; }
+        public string GroupName { get; set; } = string.Empty;
 
-        public string StudentName { get; set; }
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; }
 
-        public DateTime From { get; set; }
-        public DateTime To { get; set; }
-
-        public decimal Total { get; set; }
-
-        public decimal Paid { get; set; }
-        public decimal Remaining => Total - Paid;
-
-        public List<InvoiceItemDTO> Items { get; set; } = new();
+        public decimal TotalAmount { get; set; }
+        public bool IsPaid { get; set; }
+        
+        public DateTime CreatedAt { get; set; }
     }
 }

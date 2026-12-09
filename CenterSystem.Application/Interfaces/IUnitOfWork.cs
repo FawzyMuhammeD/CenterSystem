@@ -1,9 +1,4 @@
 using CenterSystem.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CenterSystem.Application.Interfaces
 {
@@ -13,10 +8,12 @@ namespace CenterSystem.Application.Interfaces
         IGenericRepository<Teacher> Teachers { get; }
         IGenericRepository<Attendance> Attendances { get; }
         IGenericRepository<Group> Groups { get; }
+        IGenericRepository<StudentGroup> StudentGroups { get; }
         IGenericRepository<Payment> Payments { get; }
         IGenericRepository<Invoice> Invoices { get; }
         IGenericRepository<InvoiceItem> InvoiceItems { get; }
         IGenericRepository<Subject> Subjects { get; }
+        IGenericRepository<Schedule> Schedules { get; } 
 
         Task<int> CompleteAsync();
     }

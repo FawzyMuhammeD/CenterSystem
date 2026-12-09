@@ -15,7 +15,7 @@ namespace CenterSystem.Domain.Entities
         public bool IsPresent { get; set; }
 
         // Relationships
-        public virtual Student Student { get; set; }
-        public virtual Group Group { get; set; }
+        public virtual Student? Student { get; set; }
+        public virtual Group? Group { get; set; }
     }
 }

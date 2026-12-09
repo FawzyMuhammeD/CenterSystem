@@ -1,0 +1,34 @@
+@model PagedResult<SubjectDTO>
+
+@{
+    ViewData["Title"] = "المواد الدراسية";
+}
+
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-book-bookmark"></i>
+    </div>
+    <h1 class="page-header-title">المواد الدراسية</h1>
+    <p class="page-header-subtitle">قائمة المواد الدراسية المعتمدة في السنتر التعليمي</p>
+</div>
+
+<div class="custom-table-container">
+    <div class="custom-table-toolbar">
+        <div class="search-wrapper">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" value="@ViewBag.Search"
+                   placeholder="ابحث عن مادة..."
+                   class="form-control"
+                   data-live-search="#subjectsTable"
+                   data-search-url="/Subjects/Search" />
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary-gradient">
+            <i class="fas fa-plus"></i> إضافة مادة جديدة
+        </a>
+    </div>
+
+    <div id="subjectsTable">
+        @await Html.PartialAsync("_SubjectTable", Model)
+    </div>
+</div>

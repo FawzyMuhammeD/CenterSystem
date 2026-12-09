@@ -8,21 +8,21 @@ namespace CenterSystem.Application.Validators
         public StudentValidator()
         {
             RuleFor(s => s.Name)
-                .NotEmpty().WithMessage("Name is required")
+                .NotEmpty().WithMessage("الاسم مطلوب")
                 .MaximumLength(100);
 
             RuleFor(s => s.Phone)
-                .NotEmpty().WithMessage("Phone is required")
+                .NotEmpty().WithMessage("رقم الهاتف مطلوب")
                 .Matches(@"^01[0-2,5]{1}[0-9]{8}$")
-                .WithMessage("Invalid Egyptian phone number");
+                .WithMessage("رقم الهاتف غير صحيح");
 
             RuleFor(s => s.ParentPhone)
                 .NotEmpty()
-                .WithMessage("Parent phone is required");
+                .WithMessage("رقم هاتف الوالد مطلوب");
 
             RuleFor(s => s.Grade)
                 .NotEmpty()
-                .WithMessage("Grade is required");
+                .WithMessage("الدرجة مطلوبة");
         }
     }
 }

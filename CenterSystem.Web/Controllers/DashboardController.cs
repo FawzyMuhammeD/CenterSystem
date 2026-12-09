@@ -1,10 +1,8 @@
-﻿using CenterSystem.Application.Interfaces;
-using Microsoft.AspNetCore.Authorization;
+using CenterSystem.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CenterSystem.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
     public class DashboardController : Controller
     {
         private readonly IDashboardService _dashboardService;
@@ -19,6 +17,14 @@ namespace CenterSystem.Web.Controllers
             var data = await _dashboardService.GetDataAsync();
             return View(data);
         }
+
+        public async Task<IActionResult> GetDashboardData()
+        {
+            var data = await _dashboardService.GetDataAsync();
+            return Json(data);
+        }
+
+        
     }
 }
 

@@ -1,0 +1,29 @@
+@model CenterSystem.Application.DTOs.CreatePaymentDTO
+
+<button class="btn btn-success-gradient" data-action="open-payment-modal">
+    <i class="fas fa-credit-card me-1"></i> تسجيل دفع
+</button>
+
+<!-- Payment Modal -->
+<div class="modal fade" id="paymentModal" data-student-id="@Model.StudentId" data-group-id="@Model.GroupId" data-invoice-id="@Model.InvoiceId" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="fas fa-hand-holding-dollar text-success me-2"></i> تسجيل دفعة مالية</h5>
+                <button type="button" class="btn-close ms-0" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3 text-center">
+                    <p class="text-muted mb-1">تسجيل تحصيل للطالب في المجموعة المحددة</p>
+                </div>
+                <div class="mb-4">
+                    <label for="amount" class="form-label fw-bold">المبلغ المدفوع (جنيه)</label>
+                    <input type="number" id="amount" class="form-control text-center fs-4 fw-bold" placeholder="0.00" step="0.5" autofocus />
+                </div>
+                <button type="button" class="btn btn-success-gradient w-100 py-2.5 fs-6" data-action="submit-payment">
+                    <i class="fas fa-check-circle me-1"></i> تأكيد وحفظ الدفع
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

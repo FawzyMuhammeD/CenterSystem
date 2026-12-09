@@ -1,6 +1,4 @@
 using CenterSystem.Application.DTOs;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace CenterSystem.Application.Interfaces
 {
@@ -12,5 +10,6 @@ namespace CenterSystem.Application.Interfaces
         Task AddAsync(GroupDTO dto);
         Task UpdateAsync(GroupDTO dto);
         Task DeleteAsync(int id);
+        Task<IEnumerable<StudentDTO>> GetStudentsByGroupAsync(int groupId);
     }
 }

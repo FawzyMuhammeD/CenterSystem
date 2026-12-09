@@ -1,44 +1,56 @@
-﻿<h2 class="mb-4">📊 تقرير الحضور</h2>
+@{
+    ViewData["Title"] = "تقارير الحضور";
+    var groups = ViewBag.Groups as IEnumerable<CenterSystem.Application.DTOs.GroupDTO> ?? new List<CenterSystem.Application.DTOs.GroupDTO>();
+    var selectedGroupId = ViewBag.SelectedGroupId as int?;
+}
 
-<div class="row mb-3">
-
-    <div class="col-md-3">
-        <input type="number" id="groupId" class="form-control" placeholder="Group Id" />
+<div class="page-header-centered">
+    <div class="page-header-icon" style="background: var(--purple-gradient);">
+        <i class="fas fa-chart-pie"></i>
     </div>
-
-    <div class="col-md-3">
-        <input type="date" id="fromDate" class="form-control" />
-    </div>
-
-    <div class="col-md-3">
-        <input type="date" id="toDate" class="form-control" />
-    </div>
-
-    <div class="col-md-3">
-        <button class="btn btn-primary w-100" onclick="loadReport()">📊 عرض التقرير</button>
-    </div>
-
+    <h1 class="page-header-title">تقارير ونسب الحضور</h1>
+    <p class="page-header-subtitle">تحليلات دقيقة لمعدلات حضور الطلاب ومتابعة حالات الغياب</p>
 </div>
 
-<div id="reportContainer"></div>
-
-@section Scripts {
-    <script>
-
-        function loadReport() {
-
-            let groupId = $("#groupId").val();
-            let from = $("#fromDate").val();
-            let to = $("#toDate").val();
-
-            $.ajax({
-                url: '/Attendance/ReportResult',
-                data: { groupId: groupId, from: from, to: to },
-                success: function (res) {
-                    $("#reportContainer").html(res);
+<!-- Filters Card -->
+<div class="form-card mb-4">
+    <h5 class="fw-bold mb-3"><i class="fas fa-filter text-primary me-2"></i> تصفية التقرير</h5>
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-12">
+            <label for="groupId" class="form-label">المجموعة الدراسية</label>
+            <select id="groupId" class="form-select">
+                <option value="">-- اختر مجموعة --</option>
+                @foreach (var g in groups)
+                {
+                    <option value="@g.Id" selected="@(g.Id == selectedGroupId)">
+                        @g.Name - @g.SubjectName (@g.TeacherName)
+                    </option>
                 }
-            });
-        }
+            </select>
+        </div>
 
-    </script>
-}
+        <div class="col-lg-3 col-md-4">
+            <label for="fromDate" class="form-label">من تاريخ</label>
+            <input type="date" id="fromDate" class="form-control text-center" value="@DateTime.Today.AddMonths(-1).ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-lg-3 col-md-4">
+            <label for="toDate" class="form-label">إلى تاريخ</label>
+            <input type="date" id="toDate" class="form-control text-center" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        </div>
+
+        <div class="col-lg-2 col-md-4">
+            <button type="button" class="btn btn-primary-gradient w-100 py-2.5" data-action="load-report">
+                <i class="fas fa-chart-line me-1"></i> عرض التقرير
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Output Container -->
+<div id="reportContainer">
+    <div class="text-center py-5 custom-table-container p-5 text-muted">
+        <i class="fas fa-chart-bar fa-3x mb-3 opacity-50"></i>
+        <p class="fs-5 mb-0">يرجى اختيار مجموعة والضغط على "عرض التقرير" لإنشاء التحليلات.</p>
+    </div>
+</div>

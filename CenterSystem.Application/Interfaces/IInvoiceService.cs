@@ -1,18 +1,17 @@
-﻿using CenterSystem.Application.DTOs;
-using System;
+using CenterSystem.Application.DTOs;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace CenterSystem.Application.Interfaces
 {
     public interface IInvoiceService
     {
-        Task<InvoiceDTO> GenerateAsync(int studentId, int groupId, DateTime from, DateTime to);
-
-        Task AddPaymentAsync(PaymentDTO dto);
-
-        Task<List<InvoiceDTO>> GetAllAsync();
+        Task<IEnumerable<InvoiceDTO>> GetAllAsync();
+        Task<InvoiceDTO> GetByIdAsync(int id);
+        Task<PagedResult<InvoiceDTO>> GetPagedAsync(string search, int pageNumber, int pageSize);
+       // Task<List<StudentBillingDTO>> CalculateFees(int groupId, DateTime from, DateTime to);
+        Task AddAsync(InvoiceDTO dto);
+        Task UpdateAsync(InvoiceDTO dto);
+        Task DeleteAsync(int id);
     }
 }

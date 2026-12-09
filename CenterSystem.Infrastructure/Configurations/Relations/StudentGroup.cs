@@ -8,7 +8,10 @@ namespace CenterSystem.Infrastructure.Configurations.Relations
     {
         public void Configure(EntityTypeBuilder<StudentGroup> builder)
         {
-            builder.HasKey(sg => new { sg.StudentId, sg.GroupId });
+            builder.HasKey(sg => sg.Id);
+
+            builder.HasIndex(sg => new { sg.StudentId, sg.GroupId })
+                   .IsUnique();
 
             builder.HasOne(sg => sg.Student)
                    .WithMany(s => s.StudentGroups)

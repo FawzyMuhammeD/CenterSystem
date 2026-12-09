@@ -1,4 +1,4 @@
-﻿using CenterSystem.Application.DTOs;
+using CenterSystem.Application.DTOs;
 using CenterSystem.Application.Interfaces;
 using CenterSystem.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -13,104 +13,175 @@ namespace CenterSystem.Application.Services
         {
             _unitOfWork = unitOfWork;
         }
-        public async Task<InvoiceDTO> GenerateAsync(int studentId, int groupId, DateTime from, DateTime to)
+
+
+        public async Task<IEnumerable<InvoiceDTO>> GetAllAsync()
         {
-            var attendances = await _unitOfWork.Attendances
+            return await _unitOfWork.Invoices
                 .GetQueryable()
-                .Where(a => a.StudentId == studentId &&
-                            a.GroupId == groupId &&
-                            a.Date >= from &&
-                            a.Date <= to &&
-                            a.IsPresent)
-                .ToListAsync();
+                .OrderByDescending(i => i.CreatedAt)
+                .Select(i => new InvoiceDTO
+                {
+                    Id = i.Id,
+                    StudentId = i.StudentId,
+                    StudentName = i.StudentName,
+                    GroupId = i.GroupId,
+                    GroupName = i.Group.Name,
+                    FromDate = i.FromDate,
+                    ToDate = i.ToDate,
+                    TotalAmount = i.TotalAmount,
+                    IsPaid = i.IsPaid,
+                    CreatedAt = i.CreatedAt
+                }).ToListAsync();
+        }
 
-            var group = await _unitOfWork.Groups.GetByIdAsync(groupId);
-            var student = await _unitOfWork.Students.GetByIdAsync(studentId);
+        public async Task<InvoiceDTO> GetByIdAsync(int id)
+        {
 
-            var totalSessions = attendances.Count;
-            var totalAmount = totalSessions * group.PricePerSession;
+            var invoice = await _unitOfWork.Invoices
+                .GetByIdAsync(id);
 
+            if (invoice is null)
+                throw new ArgumentNullException("No Invoice Found");
+
+            return new InvoiceDTO
+            {
+                Id = invoice.Id,
+                StudentId = invoice.StudentId,
+                StudentName = invoice.Student.Name,
+                GroupId = invoice.GroupId,
+                GroupName = invoice.Group.Name,
+                FromDate = invoice.FromDate,
+                ToDate = invoice.ToDate,
+                TotalAmount = invoice.TotalAmount,
+                IsPaid = invoice.IsPaid,
+                CreatedAt = invoice.CreatedAt
+            };
+
+        }
+
+        public async Task AddAsync(InvoiceDTO dto)
+        {
             var invoice = new Invoice
             {
-                StudentId = studentId,
-                GroupId = groupId,
-                FromDate = from,
-                ToDate = to,
-                TotalAmount = totalAmount,
-                IsPaid = false
+                StudentId = dto.StudentId,
+                StudentName = dto.StudentName = string.Empty,
+                GroupId = dto.GroupId,
+                FromDate = dto.FromDate,
+                ToDate = dto.ToDate,
+                TotalAmount = dto.TotalAmount,
+                IsPaid = dto.IsPaid,
+                CreatedAt = DateTime.Now
             };
 
             await _unitOfWork.Invoices.AddAsync(invoice);
             await _unitOfWork.CompleteAsync();
+        }
 
-            var item = new InvoiceItem
-            {
-                InvoiceId = invoice.Id,
-                Description = $"عدد {totalSessions} حصة",
-                Amount = totalAmount
-            };
+        public async Task UpdateAsync(InvoiceDTO dto)
+        {
+            var invoice = await _unitOfWork.Invoices
+                .GetByIdAsync(dto.Id);
 
-            await _unitOfWork.InvoiceItems.AddAsync(item);
+            if (invoice is null)
+                throw new ArgumentNullException("No Invoice Found");
+
+            invoice.StudentId = dto.StudentId;
+            invoice.GroupId = dto.GroupId;
+            invoice.FromDate = dto.FromDate;
+            invoice.ToDate = dto.ToDate;
+            invoice.TotalAmount = dto.TotalAmount;
+            invoice.IsPaid = dto.IsPaid;
+
+            _unitOfWork.Invoices.Update(invoice);
             await _unitOfWork.CompleteAsync();
+        }
 
-            return new InvoiceDTO
+        public async Task DeleteAsync(int id)
+        {
+            var invoice = await _unitOfWork.Invoices
+                .GetByIdAsync(id);
+
+            if (invoice != null)
+            
+                _unitOfWork.Invoices.Delete(invoice);
+                await _unitOfWork.CompleteAsync();
+            
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        public async Task<PagedResult<InvoiceDTO>> GetPagedAsync(string search, int pageNumber, int pageSize)
+        {
+            var query = _unitOfWork.Invoices
+                .GetQueryable();
+            if (!string.IsNullOrWhiteSpace(search))
             {
-                InvoiceId = invoice.Id,
-                StudentName = student.Name,
-                From = from,
-                To = to,
-                Total = totalAmount,
-                Paid = 0,
-                Items = new List<InvoiceItemDTO>
-            {
-                new InvoiceItemDTO
-                {
-                    Decription = item.Description,
-                    Amount = item.Amount
-                }
+                query = query.Where(i=>
+                i.Student.Name.Contains(search) ||
+                i.Group.Name.Contains(search));
             }
-            };
-        }
 
-        public async Task AddPaymentAsync(PaymentDTO dto)
-        {
-            var payment = new Payment
-            {
-                InvoiceId = dto.InvoiceId,
-                Amount = dto.Amount,
-                PaymentDate = DateTime.Now
-            };
+            var totalCount = await query.CountAsync();
 
-            await _unitOfWork.Payments.AddAsync(payment);
-
-            var invoice = await _unitOfWork.Invoices.GetByIdAsync(dto.InvoiceId);
-
-            var paid = _unitOfWork.Payments
-                .GetQueryable()
-                .Where(p => p.InvoiceId == dto.InvoiceId)
-                .Sum(p => p.Amount);
-
-            if (paid >= invoice.TotalAmount)
-                invoice.IsPaid = true;
-
-            await _unitOfWork.CompleteAsync();
-        }
-
-        public async Task<List<InvoiceDTO>> GetAllAsync()
-        {
-            var data = await _unitOfWork.Invoices
-                .GetQueryable()
+            var items = await query
+                .AsNoTracking()
+                .OrderByDescending(i => i.CreatedAt)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .Select(i => new InvoiceDTO
                 {
-                    InvoiceId = i.Id,
+                    Id = i.Id,
+                    StudentId = i.StudentId,
                     StudentName = i.Student.Name,
-                    Total = i.TotalAmount,
-                    Paid = i.Payments.Sum(p => p.Amount)
-                })
-                .ToListAsync();
+                    GroupId = i.GroupId,
+                    GroupName = i.Group.Name,
+                    FromDate = i.FromDate,
+                    ToDate = i.ToDate,
+                    TotalAmount = i.TotalAmount,
+                    IsPaid = i.IsPaid,
+                    CreatedAt = i.CreatedAt
 
-            return data;
+                }).ToListAsync();
+
+            return new PagedResult<InvoiceDTO> 
+            { Items = items,
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
         }
+
+        private InvoiceDTO MapToDTO(Invoice invoice)
+        {
+            return new InvoiceDTO
+            {
+                Id = invoice.Id,
+                StudentId = invoice.StudentId,
+                StudentName = invoice.StudentName,
+                GroupId = invoice.GroupId,
+                GroupName = invoice.Group.Name,
+                FromDate = invoice.FromDate,
+                ToDate = invoice.ToDate,
+                TotalAmount = invoice.TotalAmount,
+                IsPaid = invoice.IsPaid,
+                CreatedAt = invoice.CreatedAt
+            };
+        }
+
+
     }
 }
-

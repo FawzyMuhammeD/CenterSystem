@@ -1,19 +1,17 @@
-﻿using CenterSystem.Application.DTOs;
+using CenterSystem.Application.DTOs;
 using CenterSystem.Application.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-[Authorize]
 public class TeachersController : Controller
 {
     private readonly ITeacherService _teacherService;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ISubjectService _subjectService;
 
-    public TeachersController(ITeacherService teacherService, IUnitOfWork unitOfWork)
+    public TeachersController(ITeacherService teacherService, ISubjectService subjectService)
     {
         _teacherService = teacherService;
-        _unitOfWork = unitOfWork;
+        _subjectService = subjectService;
     }
 
     public async Task<IActionResult> Index()
@@ -26,18 +24,24 @@ public class TeachersController : Controller
     {
         await LoadSubjects();
         return View();
-    }
+    }   
 
     [HttpPost]
-    public async Task<IActionResult> Create(TeacherDTO dto)
+    public async Task<IActionResult> Create(CreateTeacherDTO dto)
     {
-        await _teacherService.AddAsync(dto);
-        return RedirectToAction("Index");
-    }
+        if (ModelState.IsValid)
+        {
+            await _teacherService.AddAsync(dto);
+            return RedirectToAction(nameof(Index));
+        }
+        await LoadSubjects();
+        return View(dto);
+        }
 
     public async Task<IActionResult> Edit(int id)
     {
-        var data = await _teacherService.GetByIdAsync(id);
+        var data = await _teacherService
+            .GetByIdAsync(id);
         await LoadSubjects();
         return View(data);
     }
@@ -46,20 +50,27 @@ public class TeachersController : Controller
     public async Task<IActionResult> Edit(TeacherDTO dto)
     {
         await _teacherService.UpdateAsync(dto);
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 
-    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        await _teacherService.DeleteAsync(id);
-        return RedirectToAction("Index");
+        var teacher = await _teacherService.GetByIdAsync(id);
+        await LoadSubjects();
+        return View(teacher);
     }
 
-    // 🔥 Dropdown
+    [HttpPost, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        await _teacherService.DeleteAsync(id);
+        return RedirectToAction(nameof(Index));
+    }
+
+    // تحميل المواد
     private async Task LoadSubjects()
     {
-        ViewBag.Subjects = (await _unitOfWork.Subjects.GetAllAsync())
+        ViewBag.Subjects = (await _subjectService.GetAllAsync())
             .Select(s => new SelectListItem
             {
                 Value = s.Id.ToString(),

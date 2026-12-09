@@ -1,83 +1,143 @@
 @model GroupDTO
-@using CenterSystem.Domain.Enums
 
 @{
     ViewData["Title"] = "إضافة مجموعة جديدة";
+    var allStudents = ViewBag.AllStudents as List<CenterSystem.Application.DTOs.StudentDTO> ?? new List<CenterSystem.Application.DTOs.StudentDTO>();
 }
 
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-users-rectangle"></i>
+    </div>
+    <h1 class="page-header-title">إضافة مجموعة جديدة</h1>
+    <p class="page-header-subtitle">أنشئ مجموعة دراسية وحدد المعلم والطلاب المسجلين فيها</p>
+</div>
+
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow">
-            <div class="card-header bg-success text-white">
-                <h4 class="mb-0">➕ إضافة مجموعة جديدة</h4>
+    <div class="col-lg-10">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 rounded-3 mb-3"></div>
+
+            <div class="form-card mb-4">
+                <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-info-circle me-2"></i> بيانات المجموعة الأساسية</h5>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label">اسم المجموعة</label>
+                        <input asp-for="Name" class="form-control" placeholder="مثال: مجموعة أوائل الثانوية، مجموعة أ..." autofocus />
+                        <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TeacherId" class="form-label">المعلم</label>
+                        <select asp-for="TeacherId" class="form-select" asp-items="ViewBag.Teachers">
+                            <option value="">-- اختر المعلم --</option>
+                        </select>
+                        <span asp-validation-for="TeacherId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SubjectId" class="form-label">المادة الدراسية</label>
+                        <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects">
+                            <option value="">-- اختر المادة --</option>
+                        </select>
+                        <span asp-validation-for="SubjectId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label">السعر (جنيه)</label>
+                        <input asp-for="Price" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                        <span asp-validation-for="Price" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MaxStudents" class="form-label">الحد الأقصى للطلاب</label>
+                        <input asp-for="MaxStudents" class="form-control" type="number" min="1" placeholder="مثال: 30" />
+                        <span asp-validation-for="MaxStudents" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="BillingType" class="form-label">طريقة التحصيل</label>
+                        <select asp-for="BillingType" class="form-select" asp-items="Html.GetEnumSelectList<CenterSystem.Domain.Enums.BillingType>()"></select>
+                    </div>
+                </div>
             </div>
-            <div class="card-body">
-                <form asp-action="Create">
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label asp-for="Name" class="form-label font-weight-bold"></label>
-                            <input asp-for="Name" class="form-control" placeholder="أدخل اسم المجموعة" />
-                            <span asp-validation-for="Name" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="BillingType" class="form-label font-weight-bold"></label>
-                            <select asp-for="BillingType" class="form-select" asp-items="Html.GetEnumSelectList<BillingType>()">
-                                <option value="">-- اختر نوع التحصيل --</option>
-                            </select>
-                            <span asp-validation-for="BillingType" class="text-danger"></span>
+            <!-- Students Assignment -->
+            <div class="form-card mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="fw-bold mb-0 text-primary"><i class="fas fa-user-graduate me-2"></i> تسجيل الطلاب في المجموعة</h5>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill" id="selectedCount">0 طالب مُختار</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="studentFilterInput" class="form-control" placeholder="تصفية الطلاب بالاسم أو الهاتف..." />
                         </div>
                     </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label asp-for="TeacherId" class="form-label font-weight-bold"></label>
-                            <select asp-for="TeacherId" class="form-select" asp-items="ViewBag.Teachers">
-                                <option value="">-- اختر المعلم --</option>
-                            </select>
-                            <span asp-validation-for="TeacherId" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-6">
-                            <label asp-for="SubjectId" class="form-label font-weight-bold"></label>
-                            <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects">
-                                <option value="">-- اختر المادة --</option>
-                            </select>
-                            <span asp-validation-for="SubjectId" class="text-danger"></span>
+                    <div class="col-md-6 d-flex justify-content-md-end align-items-center">
+                        <div class="form-check">
+                            <input type="checkbox" id="selectAllStudents" class="form-check-input" />
+                            <label for="selectAllStudents" class="form-check-label fw-bold">تحديد جميع الطلاب المعروضين</label>
                         </div>
                     </div>
+                </div>
 
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label asp-for="Price" class="form-label font-weight-bold"></label>
-                            <input asp-for="Price" class="form-control" type="number" step="0.01" />
-                            <span asp-validation-for="Price" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="PricePerSession" class="form-label font-weight-bold"></label>
-                            <input asp-for="PricePerSession" class="form-control" type="number" step="0.01" />
-                            <span asp-validation-for="PricePerSession" class="text-danger"></span>
-                        </div>
-                        <div class="col-md-4">
-                            <label asp-for="MonthlyFee" class="form-label font-weight-bold"></label>
-                            <input asp-for="MonthlyFee" class="form-control" type="number" step="0.01" />
-                            <span asp-validation-for="MonthlyFee" class="text-danger"></span>
-                        </div>
+                <div class="custom-table-container mb-0">
+                    <div class="table-responsive" style="max-height: 340px;">
+                        <table class="table table-hover align-middle text-center mb-0">
+                            <thead class="table-dark sticky-top">
+                                <tr>
+                                    <th class="col-w-80">اختر</th>
+                                    <th class="text-end ps-3">اسم الطالب</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>الصف الدراسي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                @if (!allStudents.Any())
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">لا يوجد طلاب متاحون للإضافة حالياً.</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var student in allStudents)
+                                    {
+                                        <tr class="student-row" data-name="@student.Name.ToLower()" data-phone="@student.Phone">
+                                            <td>
+                                                <input type="checkbox" name="selectedStudentIds" value="@student.Id" class="form-check-input student-checkbox" />
+                                            </td>
+                                            <td class="text-end ps-3">
+                                                <span class="table-cell-name">@student.Name</span>
+                                            </td>
+                                            <td>
+                                                <span class="table-cell-phone">@student.Phone</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge-chip-grade">@student.Grade</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="MaxStudents" class="form-label font-weight-bold"></label>
-                        <input asp-for="MaxStudents" class="form-control" type="number" />
-                        <span asp-validation-for="MaxStudents" class="text-danger"></span>
-                    </div>
-
-                    <div class="d-flex justify-content-between mt-4">
-                        <button type="submit" class="btn btn-success px-5">✅ حفظ المجموعة</button>
-                        <a asp-action="Index" class="btn btn-outline-secondary">⬅️ العودة للقائمة</a>
-                    </div>
-                </form>
+                </div>
             </div>
-        </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <a asp-action="Index" class="btn btn-secondary-outline">
+                    <i class="fas fa-arrow-right me-1"></i> العودة للمجموعات
+                </a>
+                <button type="submit" class="btn btn-primary-gradient px-5 py-2.5">
+                    <i class="fas fa-save me-1"></i> إنشاء المجموعة
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 

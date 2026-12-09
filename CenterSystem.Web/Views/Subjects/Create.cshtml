@@ -1,0 +1,42 @@
+@model SubjectDTO
+
+@{
+    ViewData["Title"] = "إضافة مادة";
+}
+
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-plus"></i>
+    </div>
+    <h1 class="page-header-title">إضافة مادة جديدة</h1>
+    <p class="page-header-subtitle">أدخل اسم المادة الدراسية لإضافتها للنظام</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="form-card">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 rounded-3 mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Name" class="form-label"><i class="fas fa-book-open text-primary"></i> اسم المادة</label>
+                    <input asp-for="Name" class="form-control" placeholder="مثال: لغة عربية، رياضيات، فيزياء..." autofocus />
+                    <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-secondary-outline">
+                        <i class="fas fa-arrow-right me-1"></i> العودة للمواد
+                    </a>
+                    <button type="submit" class="btn btn-primary-gradient px-4">
+                        <i class="fas fa-save me-1"></i> حفظ المادة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

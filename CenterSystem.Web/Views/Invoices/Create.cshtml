@@ -1,0 +1,84 @@
+@model InvoiceDTO
+
+@{
+    ViewData["Title"] = "إنشاء فاتورة";
+}
+
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-file-invoice-dollar"></i>
+    </div>
+    <h1 class="page-header-title">إنشاء فاتورة جديدة</h1>
+    <p class="page-header-subtitle">اختر الطالب والمجموعة وحدد فترة التحصيل والمبلغ المستحق</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="form-card mb-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 rounded-3 mb-3"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="StudentId" class="form-label"><i class="fas fa-user-graduate text-primary"></i> الطالب</label>
+                        <select asp-for="StudentId" class="form-select" asp-items="@(new SelectList(ViewBag.Students, "Id", "Name"))">
+                            <option value="">اختر الطالب...</option>
+                        </select>
+                        <span asp-validation-for="StudentId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="GroupId" class="form-label"><i class="fas fa-users-rectangle text-primary"></i> المجموعة</label>
+                        <select asp-for="GroupId" class="form-select" asp-items="@(new SelectList(ViewBag.Groups, "Id", "Name"))">
+                            <option value="">اختر المجموعة...</option>
+                        </select>
+                        <span asp-validation-for="GroupId" class="text-danger small mt-1 d-block"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FromDate" class="form-label"><i class="fas fa-calendar-day text-primary"></i> من تاريخ</label>
+                        <input asp-for="FromDate" type="date" class="form-control text-center" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ToDate" class="form-label"><i class="fas fa-calendar-day text-primary"></i> إلى تاريخ</label>
+                        <input asp-for="ToDate" type="date" class="form-control text-center" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TotalAmount" class="form-label"><i class="fas fa-dollar-sign text-primary"></i> قيمة الفاتورة (جنيه)</label>
+                        <input asp-for="TotalAmount" class="form-control" placeholder="0.00" />
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="form-check form-switch form-switch-lg mt-3">
+                            <input asp-for="IsPaid" class="form-check-input" />
+                            <label asp-for="IsPaid" class="form-check-label fw-bold ms-2">تم تحصيل المبلغ بالفعل</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-4 border-top mt-4">
+                    <a asp-action="Index" class="btn btn-secondary-outline">
+                        <i class="fas fa-arrow-right me-1"></i> العودة للقائمة
+                    </a>
+                    <button type="submit" class="btn btn-primary-gradient px-5 py-2.5">
+                        <i class="fas fa-save me-1"></i> حفظ الفاتورة
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Preview Card -->
+        <div class="card form-card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3"><i class="fas fa-eye text-primary me-2"></i> معاينة الفاتورة</h5>
+            <div id="invoicePreview" class="text-muted">
+                سيتم عرض تفاصيل الحسابات هنا بعد تحديد المجموعة والفترة.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

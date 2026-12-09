@@ -1,11 +1,10 @@
-﻿using CenterSystem.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using CenterSystem.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace CenterSystem.Infrastructure.Data
 {
-    public class AppDbContext : IdentityDbContext<IdentityUser>
+    public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
@@ -15,7 +14,7 @@ namespace CenterSystem.Infrastructure.Data
         public DbSet<Student> Students { get; set; }
         public DbSet<Teacher> Teachers { get; set; }
         public DbSet<Subject> Subjects { get; set; }
-        public DbSet<Group> Groups { get; set; }
+        public DbSet<Group> Groups { get; set; }    
         public DbSet<StudentGroup> StudentGroups { get; set; }
         public DbSet<Schedule> Schedules { get; set; }
         public DbSet<Attendance> Attendances { get; set; }

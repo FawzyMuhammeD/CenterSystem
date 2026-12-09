@@ -1,39 +1,24 @@
-﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CenterSystem.Application.Interfaces;
 
 namespace CenterSystem.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IStudentService _studentService;
 
-        public AdminController(IUnitOfWork unitOfWork)
+        public AdminController(IStudentService studentService)
         {
-            _unitOfWork = unitOfWork;
+            _studentService = studentService;
         }
 
         public async Task<IActionResult> Dashboard()
         {
-            var students = await _unitOfWork.Students.GetAllAsync();
+            var studentCountsByGrade = await _studentService.GetStudentCountByGradeAsync();
 
-            // 📊 Total
-            ViewBag.TotalStudents = students.Count();
-
-            // 📊 Group by Grade
-            var grouped = _unitOfWork.Students
-                 .GetQueryable()
-                 .GroupBy(s => s.Grade)
-                 .Select(g => new
-                 {
-                     Grade = g.Key,
-                     Count = g.Count()
-                 })
-                 .ToList();
-
-            ViewBag.Grades = grouped.Select(x => x.Grade);
-            ViewBag.Counts = grouped.Select(x => x.Count);
+            ViewBag.TotalStudents = studentCountsByGrade.Values.Sum();
+            ViewBag.Grades = studentCountsByGrade.Keys;
+            ViewBag.Counts = studentCountsByGrade.Values;
 
             return View();
         }

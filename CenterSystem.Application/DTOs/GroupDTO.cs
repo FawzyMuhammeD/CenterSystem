@@ -9,17 +9,17 @@ namespace CenterSystem.Application.DTOs
 
         [Required(ErrorMessage = "اسم المجموعة مطلوب")]
         [Display(Name = "اسم المجموعة")]
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "المعلم مطلوب")]
         [Display(Name = "المعلم")]
         public int TeacherId { get; set; }
-        public string? TeacherName { get; set; }
+        public string TeacherName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "المادة مطلوبة")]
         [Display(Name = "المادة")]
         public int SubjectId { get; set; }
-        public string? SubjectName { get; set; }
+        public string SubjectName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "السعر مطلوب")]
         [Display(Name = "سعر الحصة / الشهر")]
@@ -37,5 +37,14 @@ namespace CenterSystem.Application.DTOs
         [Required(ErrorMessage = "نوع التحصيل مطلوب")]
         [Display(Name = "نوع التحصيل")]
         public BillingType BillingType { get; set; }
+
+        /// <summary>IDs of students to assign/enroll (used in Create/Edit form binding)</summary>
+        public List<int> StudentIds { get; set; } = new List<int>();
+
+        /// <summary>Enrolled students for display (Details page)</summary>
+        public List<StudentDTO> Students { get; set; } = new List<StudentDTO>();
+
+        /// <summary>Count of enrolled students (Attendance index cards)</summary>
+        public int StudentCount { get; set; }
     }
 }

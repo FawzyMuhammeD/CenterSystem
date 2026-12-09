@@ -17,8 +17,8 @@ namespace CenterSystem.Infrastructure.Configurations.Core
             builder.Property(t => t.Phone)
                    .HasMaxLength(20);
 
-            builder.Property(t => t.ProfitPercentage)
-                   .HasColumnType("decimal(5,2)");
+            //builder.Property(t => t.ProfitPercentage)
+            //       .HasColumnType("decimal(5,2)");
 
             builder.HasOne(t => t.Subject)
                    .WithMany(s => s.Teachers)

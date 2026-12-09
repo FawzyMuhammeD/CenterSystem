@@ -1,170 +1,217 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - سنتر الدروس</title>
 
+    <!-- Early Theme Hydration (prevents FOUC) -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('cs-theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            } catch (e) { }
+        })();
+    </script>
+
     <!-- Bootstrap RTL -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
 
-    <!-- Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet">
+    <!-- Google Font (Cairo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <style>
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: #f4f6f9;
-        }
+    <!-- Custom Theme Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
-        .wrapper {
-            display: flex;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            background: #1f2937;
-            color: white;
-            position: fixed;
-            right: 0;
-            top: 0;
-            padding-top: 20px;
-        }
-
-            .sidebar .logo {
-                text-align: center;
-                font-size: 20px;
-                font-weight: bold;
-                margin-bottom: 30px;
-                color: #ffc107;
-            }
-
-            .sidebar a {
-                display: block;
-                padding: 12px 20px;
-                color: #ddd;
-                text-decoration: none;
-                transition: 0.3s;
-            }
-
-                .sidebar a:hover {
-                    background: #374151;
-                    color: #fff;
-                }
-
-            .sidebar .active {
-                background: #2563eb;
-                color: #fff;
-            }
-
-        /* Content */
-        .content {
-            margin-right: 250px;
-            padding: 20px;
-            width: 100%;
-        }
-
-        /* Topbar */
-        .topbar {
-            background: white;
-            padding: 10px 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .user-box {
-            font-size: 14px;
-        }
-    </style>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body>
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <div class="wrapper">
-
-        <!-- 🔥 Sidebar -->
-        <div class="sidebar">
-
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="القائمة الجانبية الرئيسية">
             <div class="logo">
-                📚 سنتر الدروس
+                <div class="logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="logo-text-group">
+                    <span class="logo-title">سنتر الدروس</span>
+                    <span class="logo-subtitle">إدارة المراكز التعليمية</span>
+                </div>
             </div>
 
-            <a asp-controller="Home" asp-action="Index">🏠 الرئيسية</a>
-
-            <a asp-controller="Students" asp-action="Index">👨‍🎓 الطلاب</a>
-
-            <a asp-controller="Teachers" asp-action="Index">👨‍🏫 المدرسين</a>
-
-            <a asp-controller="Groups" asp-action="Index">📚 المجموعات</a>
-
-            <a asp-controller="Attendance" asp-action="Index"> الحضور</a>
-
-            <a asp-controller="Invoice" asp-action="Index">💰 الفواتير</a>
-
-            @if (User.IsInRole("Admin"))
-            {
-                <li>
-                    <a asp-controller="Dashboard" asp-action="Index">
-                        📊 لوحة التحكم
+            <ul class="nav-menu">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a asp-controller="Dashboard" asp-action="Index" class="nav-link">
+                        <i class="fas fa-chart-pie nav-icon"></i>
+                        <span class="nav-label">لوحة التحكم</span>
                     </a>
                 </li>
-            }
 
-            <a asp-controller="Invoice" asp-action="Generate" class="nav-link text-white">
-                🧾 إنشاء فاتورة
-            </a>
+                <!-- Students -->
+                <li class="nav-item menu-item">
+                    <a href="#" class="nav-link has-sub">
+                        <i class="fas fa-user-graduate nav-icon"></i>
+                        <span class="nav-label">الطلاب</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="sub-menu">
+                        <li><a asp-controller="Students" asp-action="Index">قائمة الطلاب</a></li>
+                        <li><a asp-controller="Students" asp-action="Create">إضافة طالب جديد</a></li>
+                    </ul>
+                </li>
 
-        </div>
+                <!-- Teachers -->
+                <li class="nav-item menu-item">
+                    <a href="#" class="nav-link has-sub">
+                        <i class="fas fa-chalkboard-teacher nav-icon"></i>
+                        <span class="nav-label">المدرسين</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="sub-menu">
+                        <li><a asp-controller="Teachers" asp-action="Index">قائمة المدرسين</a></li>
+                        <li><a asp-controller="Teachers" asp-action="Create">إضافة مدرس جديد</a></li>
+                    </ul>
+                </li>
 
-        <!-- 🔥 Content -->
-        <div class="content">
+                <!-- Subjects -->
+                <li class="nav-item menu-item">
+                    <a href="#" class="nav-link has-sub">
+                        <i class="fas fa-book-bookmark nav-icon"></i>
+                        <span class="nav-label">المواد</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="sub-menu">
+                        <li><a asp-controller="Subjects" asp-action="Index">قائمة المواد</a></li>
+                        <li><a asp-controller="Subjects" asp-action="Create">إضافة مادة جديدة</a></li>
+                    </ul>
+                </li>
 
-            <!-- Topbar -->
-            <div class="topbar">
+                <!-- Groups -->
+                <li class="nav-item">
+                    <a asp-controller="Groups" asp-action="Index" class="nav-link">
+                        <i class="fas fa-users-rectangle nav-icon"></i>
+                        <span class="nav-label">المجموعات</span>
+                    </a>
+                </li>
 
-                <div>
-                    <strong>@ViewData["Title"]</strong>
+                <!-- Schedules -->
+                <li class="nav-item">
+                    <a asp-controller="Schedules" asp-action="Index" class="nav-link">
+                        <i class="fas fa-calendar-days nav-icon"></i>
+                        <span class="nav-label">جدول المواعيد</span>
+                    </a>
+                </li>
+
+                <!-- Attendance -->
+                <li class="nav-item menu-item">
+                    <a href="#" class="nav-link has-sub">
+                        <i class="fas fa-clipboard-user nav-icon"></i>
+                        <span class="nav-label">إدارة الحضور</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="sub-menu">
+                        <li><a asp-controller="Attendance" asp-action="Index">لوحة الحضور اليومي</a></li>
+                        <li><a asp-controller="Attendance" asp-action="Report">تقارير ونسب الحضور</a></li>
+                        <li><a asp-controller="Attendance" asp-action="Edit">سجلات سابقة</a></li>
+                    </ul>
+                </li>
+
+                <!-- Invoices -->
+                <li class="nav-item menu-item">
+                    <a href="#" class="nav-link has-sub">
+                        <i class="fas fa-file-invoice-dollar nav-icon"></i>
+                        <span class="nav-label">الفواتير</span>
+                        <i class="fas fa-chevron-down arrow"></i>
+                    </a>
+                    <ul class="sub-menu">
+                        <li><a asp-controller="Invoices" asp-action="Index">قائمة الفواتير</a></li>
+                        <li><a asp-controller="Invoices" asp-action="Create">إنشاء فاتورة جديدة</a></li>
+                    </ul>
+                </li>
+
+                <!-- Payments -->
+                <li class="nav-item">
+                    <a asp-controller="Payment" asp-action="History" class="nav-link">
+                        <i class="fas fa-receipt nav-icon"></i>
+                        <span class="nav-label">سجل المدفوعات</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="system-status-indicator">
+                    <span class="status-pulse-dot"></span>
+                    <span class="status-text">النظام متصل ونشط</span>
                 </div>
-
-                <div class="d-flex align-items-center gap-2">
-
-                    @if (User.Identity.IsAuthenticated)
-                    {
-                        <span class="user-box">
-                            👋 @User.Identity.Name
-                        </span>
-
-                        <form asp-controller="Account" asp-action="Logout" method="post">
-                            <button class="btn btn-danger btn-sm">خروج</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm">دخول</a>
-                    }
-
-                </div>
-
             </div>
+        </aside>
 
-            <!-- Main Content -->
-            @RenderBody()
+        <!-- Main Content Area -->
+        <main class="content">
+            <!-- Premium Top Header -->
+            <header class="topbar">
+                <div class="topbar-right">
+                    <button type="button" id="sidebarToggle" class="topbar-toggle-btn" aria-label="فتح أو إغلاق القائمة الجانبية" aria-expanded="false" aria-controls="sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="topbar-breadcrumb">
+                        <span class="breadcrumb-prefix"><i class="fas fa-school me-1 text-primary"></i> نظام السنتر</span>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-current">@ViewData["Title"]</span>
+                    </div>
+                </div>
 
-        </div>
+                <div class="topbar-left">
+                    <!-- Theme Toggle Switch -->
+                    <button type="button" id="themeToggleBtn" class="topbar-icon-btn theme-switch-btn" title="تبديل الوضع (ليلي / نهاري)" aria-label="تبديل الوضع الليلي والنهاري">
+                        <i class="fas fa-moon" id="themeToggleIcon"></i>
+                    </button>
 
+                    <!-- Notifications Dropdown / Indicator -->
+                    <button type="button" class="topbar-icon-btn position-relative" title="التنبيهات" aria-label="عرض التنبيهات">
+                        <i class="far fa-bell"></i>
+                        <span class="notification-dot" aria-hidden="true"></span>
+                        <span class="visually-hidden">يوجد تنبيهات جديدة</span>
+                    </button>
+
+                    <!-- User Profile Chip -->
+                    <div class="user-profile-chip">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="user-info d-none d-sm-flex">
+                            <span class="user-role">مسؤول النظام</span>
+                            <span class="user-name">فوزي محمد</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Body Rendered Here -->
+            <div class="page-content-wrapper">
+                @RenderBody()
+            </div>
+        </main>
     </div>
 
+    <!-- Scripts -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>

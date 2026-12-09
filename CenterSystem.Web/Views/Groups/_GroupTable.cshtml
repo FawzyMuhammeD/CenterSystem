@@ -1,15 +1,15 @@
 @model PagedResult<GroupDTO>
 
 <div class="table-responsive">
-    <table class="table table-hover table-striped shadow-sm">
+    <table class="table table-hover align-middle text-center mb-0">
         <thead class="table-dark">
             <tr>
-                <th>اسم المجموعة</th>
+                <th class="text-end ps-4">اسم المجموعة</th>
                 <th>المعلم</th>
                 <th>المادة</th>
                 <th>السعر</th>
                 <th>أقصى عدد</th>
-                <th>التحصيل</th>
+                <th>نوع التحصيل</th>
                 <th>العمليات</th>
             </tr>
         </thead>
@@ -19,17 +19,38 @@
                 @foreach (var item in Model.Items)
                 {
                     <tr>
-                        <td>@item.Name</td>
-                        <td>@item.TeacherName</td>
-                        <td>@item.SubjectName</td>
-                        <td>@item.Price.ToString("C")</td>
-                        <td>@item.MaxStudents</td>
-                        <td>@item.BillingType.ToString()</td>
+                        <td class="text-end ps-4">
+                            <span class="table-cell-name">
+                                <i class="fas fa-users text-primary opacity-75"></i>
+                                @item.Name
+                            </span>
+                        </td>
                         <td>
-                            <div class="btn-group btn-group-sm">
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning">✏️ تعديل</a>
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info">👁️ تفاصيل</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">🗑️ حذف</a>
+                            <span class="fw-semibold">@item.TeacherName</span>
+                        </td>
+                        <td>
+                            <span class="badge-chip-subject">@item.SubjectName</span>
+                        </td>
+                        <td>
+                            <span class="table-cell-currency">@item.Price.ToString("C")</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-slate-200 text-slate-800 fw-bold px-2 py-1 rounded-pill">@item.MaxStudents</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">@item.BillingType.ToString()</span>
+                        </td>
+                        <td>
+                            <div class="table-actions-group">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn-action-view" title="عرض التفاصيل">
+                                    <i class="fas fa-eye"></i> تفاصيل
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action-edit" title="تعديل المجموعة">
+                                    <i class="fas fa-pen-to-square"></i> تعديل
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action-delete" title="حذف المجموعة">
+                                    <i class="fas fa-trash-can"></i> حذف
+                                </a>
                             </div>
                         </td>
                     </tr>
@@ -38,21 +59,28 @@
             else
             {
                 <tr>
-                    <td colspan="7" class="text-center text-muted">لا توجد مجموعات حالياً</td>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fas fa-users-slash fa-2x mb-2 d-block opacity-50"></i>
+                        لا توجد مجموعات دراسية مطابقة حالياً
+                    </td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
 
-<!-- 📄 Pagination -->
-<nav>
-    <ul class="pagination justify-content-center">
-        @for (int i = 1; i <= Math.Ceiling((double)Model.TotalCount / Model.PageSize); i++)
-        {
-            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
-                <a class="page-link page-btn" href="#" data-page="@i">@i</a>
-            </li>
-        }
-    </ul>
-</nav>
+@if (Model.TotalCount > Model.PageSize)
+{
+    <div class="p-3 border-top border-subtle">
+        <nav aria-label="Groups pagination">
+            <ul class="pagination justify-content-center mb-0">
+                @for (int i = 1; i <= Math.Ceiling((double)Model.TotalCount / Model.PageSize); i++)
+                {
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link page-btn" href="#" data-page="@i">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+}

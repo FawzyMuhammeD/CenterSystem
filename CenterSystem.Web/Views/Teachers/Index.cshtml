@@ -1,39 +1,91 @@
-﻿@model List<TeacherDTO>
+@model List<TeacherDTO>
 
-<h2 class="mb-4">👨‍🏫 المدرسين</h2>
+@{
+    ViewData["Title"] = "المدرسين";
+}
 
-<a asp-action="Create" class="btn btn-success mb-3">➕ إضافة مدرس</a>
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-chalkboard-teacher"></i>
+    </div>
+    <h1 class="page-header-title">المدرسين</h1>
+    <p class="page-header-subtitle">قائمة الكادر التدريسي وإدارة المواد والمجموعات الخاصة بهم</p>
+</div>
 
-<table class="table table-hover text-center">
-    <thead class="table-dark">
-        <tr>
-            <th>الاسم</th>
-            <th>الموبايل</th>
-            <th>المادة</th>
-            <th>% نسبة الربح</th>
-            <th>عدد الجروبات</th>
-            <th>الإجراءات</th>
-        </tr>
-    </thead>
+<div class="custom-table-container">
+    <div class="custom-table-toolbar">
+        <div class="text-muted fw-bold">
+            <i class="fas fa-users-rectangle me-1 text-primary"></i> إجمالي المدرسين: <strong>@Model.Count</strong>
+        </div>
 
-    <tbody>
-        @foreach (var t in Model)
-        {
-            <tr>
-                <td>@t.Name</td>
-                <td>@t.Phone</td>
-                <td>@t.SubjectName</td>
-                <td>@t.ProfitPercentage %</td>
-                <td>@t.GroupsCount</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-warning btn-sm">تعديل</a>
+        <a asp-action="Create" class="btn btn-primary-gradient">
+            <i class="fas fa-plus"></i> إضافة مدرس جديد
+        </a>
+    </div>
 
-                    @if (User.IsInRole("Admin"))
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-center mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="text-end ps-4">اسم المدرس</th>
+                    <th>رقم الهاتف</th>
+                    <th>المادة الدراسية</th>
+                    <th>عدد المجموعات</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var t in Model)
                     {
-                        <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-danger btn-sm">حذف</a>
+                        <tr>
+                            <td class="text-end ps-4">
+                                <span class="table-cell-name">
+                                    <i class="fas fa-chalkboard-user text-primary opacity-75"></i>
+                                    @t.Name
+                                </span>
+                            </td>
+                            <td>
+                                <span class="table-cell-phone">
+                                    <i class="fas fa-phone-alt fs-8"></i>
+                                    @t.Phone
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge-chip-subject">
+                                    <i class="fas fa-book-bookmark fs-8"></i>
+                                    @t.SubjectName
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill">
+                                    @t.GroupsCount مجموعات
+                                </span>
+                            </td>
+                            <td>
+                                <div class="table-actions-group">
+                                    <a asp-action="Edit" asp-route-id="@t.Id" class="btn-action-edit" title="تعديل بيانات المدرس">
+                                        <i class="fas fa-pen-to-square"></i> تعديل
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@t.Id" class="btn-action-delete" title="حذف المدرس">
+                                        <i class="fas fa-trash-can"></i> حذف
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
                     }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-chalkboard-user fa-2x mb-2 d-block opacity-50"></i>
+                            لا يوجد مدرسون مسجلون حالياً
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

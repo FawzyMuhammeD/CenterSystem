@@ -1,9 +1,4 @@
 ﻿using CenterSystem.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CenterSystem.Application.DTOs
 {
@@ -11,14 +6,14 @@ namespace CenterSystem.Application.DTOs
     {
         public int Id { get; set; }
 
-        public string Name { get; set; }
-        public string Phone { get; set; }
-
+        public string Name { get; set; } = string.Empty;
+        public string Phone { get; set; } = string.Empty;
         public int SubjectId { get; set; }
-        public string SubjectName { get; set; }
-
-        public decimal ProfitPercentage { get; set; }
-
+        public string SubjectName { get; set; } = string.Empty;
         public int GroupsCount { get; set; }
+        public virtual  ICollection<Group> Groups { get; set; } = new List<Group>();
+
+
+
     }
 }

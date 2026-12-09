@@ -14,9 +14,9 @@ namespace CenterSystem.Domain.Entities
         public DateTime JoinedAt { get; set; } = DateTime.Now;
 
         // Relationships
-        public virtual Student Student { get; set; }
-        public virtual Group Group { get; set; }
-        public virtual ICollection<Payment> Payments { get; set; }
+        public virtual Student? Student { get; set; }
+        public virtual Group? Group { get; set; }
+        public virtual required ICollection<Payment> Payments { get; set; } = new List<Payment>();
     }
     
     }

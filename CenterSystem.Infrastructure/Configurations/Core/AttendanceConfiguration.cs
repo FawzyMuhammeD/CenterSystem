@@ -10,7 +10,7 @@ namespace CenterSystem.Infrastructure.Configurations.Core
             builder.HasKey(a => a.Id);
 
             builder.HasOne(a => a.Student)
-                   .WithMany()
+                   .WithMany(s => s.Attendances)
                    .HasForeignKey(a => a.StudentId)
                    .OnDelete(DeleteBehavior.Cascade);
 

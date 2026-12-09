@@ -1,5 +1,160 @@
-﻿<h2>📅 نظام الحضور</h2>
+@model AttendanceIndexViewModel
 
-<a asp-action="TakeAttendance" class="btn btn-primary">
-    تسجيل الحضور
-</a>
+@{
+    ViewData["Title"] = "الحضور";
+}
+
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                الحضور والغياب
+            </h2>
+
+            <p class="text-muted mb-0">
+                إدارة حضور الطلاب للمجموعات
+            </p>
+        </div>
+
+        <div class="text-muted">
+            <i class="fas fa-calendar-day me-1"></i>
+            @DateTime.Today.ToString("yyyy/MM/dd")
+        </div>
+
+    </div>
+
+
+    @if (!Model.Groups.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+
+                <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+
+                <h5 class="fw-bold">
+                    لا توجد مجموعات
+                </h5>
+
+                <p class="text-muted mb-0">
+                    لم يتم إنشاء أي مجموعات حتى الآن.
+                </p>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var group in Model.Groups)
+            {
+                var hasAttendance =
+                Model.GroupsWithAttendanceToday.Contains(group.Id);
+
+                <div class="col-xl-4 col-lg-6 col-md-6">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+
+                                <div>
+
+                                    <h5 class="fw-bold mb-1">
+                                        @group.Name
+                                    </h5>
+
+                                    <span class="text-muted">
+                                        المجموعة
+                                    </span>
+
+                                </div>
+
+                                @if (hasAttendance)
+                                {
+                                    <span class="badge bg-success">
+                                        تم تسجيل الحضور
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        لم يتم التسجيل
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <div class="mb-3">
+
+                                @if (!string.IsNullOrWhiteSpace(group.TeacherName))
+                                {
+                                    <div class="mb-2">
+                                        <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>
+
+                                        <span>
+                                            @group.TeacherName
+                                        </span>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(group.SubjectName))
+                                {
+                                    <div class="mb-2">
+                                        <i class="fas fa-book me-2 text-primary"></i>
+
+                                        <span>
+                                            @group.SubjectName
+                                        </span>
+                                    </div>
+                                }
+
+                            </div>
+
+
+                            <div class="d-flex gap-2">
+
+                                @if (!hasAttendance)
+                                {
+                                    <a asp-action="TakeAttendance"
+                                       asp-route-groupId="@group.Id"
+                                       class="btn btn-primary flex-grow-1">
+
+                                        <i class="fas fa-user-check me-1"></i>
+
+                                        تسجيل الحضور
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-action="EditAttendance"
+                                       asp-route-groupId="@group.Id"
+                                       asp-route-date="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                       class="btn btn-outline-primary flex-grow-1">
+
+                                        <i class="fas fa-edit me-1"></i>
+
+                                        تعديل الحضور
+
+                                    </a>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

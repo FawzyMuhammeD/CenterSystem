@@ -9,9 +9,11 @@ namespace CenterSystem.Domain.Entities
 {
     public class Subject : BaseEntity
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
-        public virtual ICollection<Teacher> Teachers { get; set; }
-        public virtual ICollection<Group> Groups { get; set; }
+        public virtual  ICollection<Teacher> Teachers { get; set; }
+            = new List<Teacher>();
+        public virtual  ICollection<Group> Groups { get; set; }
+            = new List<Group>();    
     }
 }

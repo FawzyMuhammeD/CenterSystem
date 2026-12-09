@@ -8,15 +8,15 @@ namespace CenterSystem.Domain.Entities
 {
     public class Payment : BaseEntity
     {
-        public int InvoiceId { get; set; }
-
+        public int StudentId { get; set; }
+        public int GroupId { get; set; }
+        public int? InvoiceId { get; set; }
         public decimal Amount { get; set; }
         public DateTime PaymentDate { get; set; }
-        public int GroupId { get; set; } 
-        public int StudentId { get; set; }
+        
 
-        public virtual Invoice Invoice { get; set; }
-        public virtual Student Student { get; set; }
-        public virtual Group Group { get; set; }
+        public virtual Invoice? Invoice { get; set; }
+        public virtual Student? Student { get; set; }
+        public virtual Group? Group { get; set; }
     }
 }

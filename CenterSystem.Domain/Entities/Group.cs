@@ -4,7 +4,7 @@ namespace CenterSystem.Domain.Entities
 {
     public class Group : BaseEntity
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         public int TeacherId { get; set; }
         public int SubjectId { get; set; }
@@ -16,12 +16,16 @@ namespace CenterSystem.Domain.Entities
         public BillingType BillingType { get; set; }
 
         // Relationships
-        public virtual Teacher Teacher { get; set; }
-        public virtual Subject Subject { get; set; }
+        public virtual Teacher? Teacher { get; set; }
+        public virtual Subject? Subject { get; set; }
 
-        public virtual ICollection<StudentGroup> StudentGroups { get; set; }
         public virtual ICollection<Schedule> Schedules { get; set; }
+            = new List<Schedule>();
         public virtual ICollection<Attendance> Attendances { get; set; }
+            = new List<Attendance>();
         public virtual ICollection<Payment> Payments { get; set; }
+            = new List<Payment>();
+        public virtual ICollection<StudentGroup> StudentGroups { get; set; }
+            = new List<StudentGroup>();
     }
 }

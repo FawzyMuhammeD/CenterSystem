@@ -1,0 +1,90 @@
+@model PagedResult<InvoiceDTO>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle text-center mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th class="text-end ps-4">اسم الطالب</th>
+                <th>المجموعة</th>
+                <th>من تاريخ</th>
+                <th>إلى تاريخ</th>
+                <th>المبلغ الإجمالي</th>
+                <th>حالة الدفع</th>
+                <th class="col-w-250">العمليات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items != null && Model.Items.Any())
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="text-end ps-4">
+                            <span class="table-cell-name">@item.StudentName</span>
+                        </td>
+                        <td>
+                            <span class="fw-semibold">@item.GroupName</span>
+                        </td>
+                        <td>
+                            <span class="text-muted fs-8">@item.FromDate.ToShortDateString()</span>
+                        </td>
+                        <td>
+                            <span class="text-muted fs-8">@item.ToDate.ToShortDateString()</span>
+                        </td>
+                        <td>
+                            <span class="table-cell-currency">@item.TotalAmount.ToString("C")</span>
+                        </td>
+                        <td>
+                            @if (item.IsPaid)
+                            {
+                                <span class="badge-status-paid">مدفوع</span>
+                            }
+                            else
+                            {
+                                <span class="badge-status-unpaid">غير مدفوع</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="table-actions-group">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn-action-view" title="عرض الفاتورة">
+                                    <i class="fas fa-eye"></i> تفاصيل
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action-edit" title="تعديل الفاتورة">
+                                    <i class="fas fa-pen-to-square"></i> تعديل
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action-delete" title="حذف الفاتورة">
+                                    <i class="fas fa-trash-can"></i> حذف
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="fas fa-receipt fa-2x mb-2 d-block opacity-50"></i>
+                        لا توجد فواتير مسجلة حالياً
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalCount > Model.PageSize)
+{
+    <div class="p-3 border-top border-subtle">
+        <nav aria-label="Invoices pagination">
+            <ul class="pagination justify-content-center mb-0">
+                @for (int i = 1; i <= Math.Ceiling((double)Model.TotalCount / Model.PageSize); i++)
+                {
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link page-btn" href="#" data-page="@i">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+}

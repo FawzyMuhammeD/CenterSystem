@@ -1,120 +1,103 @@
-﻿@model DashboardDTO
+@model DashboardDTO
 
-<h2 class="mb-4">📊 لوحة التحكم</h2>
-
-<div class="row">
-
-    <!-- 💰 Total Revenue -->
-    <div class="col-md-3">
-        <div class="card bg-dark text-white p-3">
-            <h5>إجمالي الفواتير</h5>
-            <h3>@Model.TotalRevenue جنيه</h3>
-        </div>
-    </div>
-
-    <!-- 💵 Paid -->
-    <div class="col-md-3">
-        <div class="card bg-success text-white p-3">
-            <h5>المدفوع</h5>
-            <h3>@Model.TotalPaid جنيه</h3>
-        </div>
-    </div>
-
-    <!-- ❗ Remaining -->
-    <div class="col-md-3">
-        <div class="card bg-danger text-white p-3">
-            <h5>المتبقي</h5>
-            <h3>@Model.TotalRemaining جنيه</h3>
-        </div>
-    </div>
-
-    <!-- 👨‍🎓 Students -->
-    <div class="col-md-3">
-        <div class="card bg-primary text-white p-3">
-            <h5>عدد الطلاب</h5>
-            <h3>@Model.StudentsCount</h3>
-        </div>
-    </div>
-
-</div>
-
-<hr />
-
-<!-- 📈 Charts -->
-<div class="row mt-4">
-
-    <div class="col-md-6">
-        <canvas id="revenueChart"></canvas>
-    </div>
-
-    <div class="col-md-6">
-        <canvas id="attendanceChart"></canvas>
-    </div>
-
-</div>
-
-@section Scripts {
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <script>
-
-        let revenueChart;
-        let attendanceChart;
-
-        function loadCharts(data) {
-
-            const revenueLabels = data.revenueChart.map(x => x.label);
-            const revenueValues = data.revenueChart.map(x => x.value);
-
-            const attendanceLabels = data.attendanceChart.map(x => x.label);
-            const attendanceValues = data.attendanceChart.map(x => x.value);
-
-            if (revenueChart) revenueChart.destroy();
-            if (attendanceChart) attendanceChart.destroy();
-
-            revenueChart = new Chart(document.getElementById('revenueChart'), {
-                type: 'line',
-                data: {
-                    labels: revenueLabels,
-                    datasets: [{
-                        label: 'الإيرادات',
-                        data: revenueValues
-                    }]
-                }
-            });
-
-            attendanceChart = new Chart(document.getElementById('attendanceChart'), {
-                type: 'bar',
-                data: {
-                    labels: attendanceLabels,
-                    datasets: [{
-                        label: 'الحضور',
-                        data: attendanceValues
-                    }]
-                }
-            });
-        }
-
-        // 🔥 أول تحميل
-        loadCharts(@Html.Raw(Json.Serialize(Model)));
-
-        // 🔥 Real-Time كل 5 ثواني
-        setInterval(() => {
-
-            $.get('/Dashboard/GetData', function (data) {
-
-                // تحديث الأرقام
-                $(".bg-dark h3").text(data.totalRevenue + " جنيه");
-                $(".bg-success h3").text(data.totalPaid + " جنيه");
-                $(".bg-danger h3").text(data.totalRemaining + " جنيه");
-
-                loadCharts(data);
-
-            });
-
-        }, 5000);
-
-    </script>
-
+@{
+    ViewData["Title"] = "لوحة التحكم";
 }
+
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-chart-pie"></i>
+    </div>
+    <h1 class="page-header-title">لوحة التحكم</h1>
+    <p class="page-header-subtitle">نظرة عامة على أداء السنتر المالي والتعليمي</p>
+    <div class="mt-3">
+        <span class="live-indicator shadow-sm">
+            <span class="live-dot"></span> مباشر ومحدث
+        </span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Total Revenue -->
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card kpi-primary">
+            <div class="kpi-icon shadow-sm">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-label">إجمالي الفواتير</span>
+                <h3 class="kpi-value">@Model.TotalRevenue <small>جنيه</small></h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paid Amount -->
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card kpi-success">
+            <div class="kpi-icon shadow-sm">
+                <i class="fas fa-hand-holding-dollar"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-label">المدفوع</span>
+                <h3 class="kpi-value">@Model.TotalPaid <small>جنيه</small></h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remaining Amount -->
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card kpi-danger">
+            <div class="kpi-icon shadow-sm">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-label">المتبقي</span>
+                <h3 class="kpi-value">@Model.TotalRemaining <small>جنيه</small></h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Count -->
+    <div class="col-md-6 col-xl-3">
+        <div class="kpi-card kpi-info">
+            <div class="kpi-icon shadow-sm">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-label">عدد الطلاب</span>
+                <h3 class="kpi-value">@Model.StudentsCount <small>طالب</small></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mt-2" id="dashboardChartsContainer" data-dashboard-data="@Html.Raw(Json.Serialize(Model))">
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title"><i class="fas fa-chart-line text-primary me-2"></i> تحليل الإيرادات</h5>
+                    <span class="chart-subtitle">متابعة الإيرادات والتحصيلات خلال الفترة</span>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h5 class="chart-title"><i class="fas fa-chart-column text-success me-2"></i> معدلات الحضور</h5>
+                    <span class="chart-subtitle">معدل حضور الطلاب في المجموعات الدراسية</span>
+                </div>
+            </div>
+            <div class="chart-body">
+                <canvas id="attendanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>

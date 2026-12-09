@@ -1,0 +1,42 @@
+@model SubjectDTO
+
+@{
+    ViewData["Title"] = "حذف المادة";
+}
+
+<div class="page-header-centered">
+    <div class="page-header-icon" style="background: var(--danger-gradient); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);">
+        <i class="fas fa-trash-alt"></i>
+    </div>
+    <h1 class="page-header-title">حذف المادة</h1>
+    <p class="page-header-subtitle">تأكيد عملية حذف المادة الدراسية من النظام</p>
+</div>
+
+<div class="delete-dialog-card">
+    <div class="delete-dialog-header">
+        <div class="delete-dialog-icon">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+        <h3 class="fw-bold mb-1">تأكيد حذف المادة</h3>
+        <p class="mb-0 text-white-50">قد يؤثر هذا الحذف على المجموعات المرتبطة بهذه المادة.</p>
+    </div>
+
+    <div class="delete-dialog-body">
+        <div class="delete-data-preview text-center">
+            <h4 class="text-danger fw-bold mb-1">@Model.Name</h4>
+            <p class="text-muted small mb-0">كود المادة: #@Model.Id</p>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <a asp-action="Index" class="btn btn-secondary-outline px-4">
+                    <i class="fas fa-times me-1"></i> إلغاء
+                </a>
+                <button type="submit" class="btn btn-danger-gradient px-4">
+                    <i class="fas fa-trash-alt me-1"></i> نعم، تأكيد الحذف
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

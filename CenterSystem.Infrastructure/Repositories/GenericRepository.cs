@@ -1,12 +1,7 @@
 ﻿using CenterSystem.Application.Interfaces;
 using CenterSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace CenterSystem.Infrastructure.Repositories
 {
@@ -26,20 +21,23 @@ namespace CenterSystem.Infrastructure.Repositories
             => await _context.Set<T>().FindAsync(id);
 
         public IQueryable<T> GetQueryable()
-        {
-            return _context.Set<T>().AsQueryable();
-        }
+            => _context.Set<T>().AsQueryable();
+        
 
         public async Task AddAsync(T entity)
             => await _context.Set<T>().AddAsync(entity);
 
         public void Update(T entity)
-            => _context.Set<T>().Update(entity);
+       => 
+            _context.Set<T>().Update(entity);
+       
 
         public void Delete(T entity)
-            => _context.Set<T>().Remove(entity);
+            => 
+            _context.Set<T>().Remove(entity);
 
         public async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate)
-            => await _context.Set<T>().Where(predicate).ToListAsync();
+            =>
+            await _context.Set<T>().Where(predicate).ToListAsync();
     }
 }

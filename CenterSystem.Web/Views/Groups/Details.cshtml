@@ -4,44 +4,109 @@
     ViewData["Title"] = "تفاصيل المجموعة";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow">
-            <div class="card-header bg-info text-white">
-                <h4 class="mb-0">👁️ تفاصيل المجموعة: @Model.Name</h4>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.Name):</div>
-                    <div class="col-sm-8 text-primary font-weight-bold">@Model.Name</div>
-                </div>
-                <hr />
-                <div class="row mb-3">
-                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.TeacherName):</div>
-                    <div class="col-sm-8">@Model.TeacherName</div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.SubjectName):</div>
-                    <div class="col-sm-8">@Model.SubjectName</div>
-                </div>
-                <hr />
-                <div class="row mb-3">
-                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.Price):</div>
-                    <div class="col-sm-8 text-success font-weight-bold">@Model.Price.ToString("C")</div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.BillingType):</div>
-                    <div class="col-sm-8"><span class="badge bg-secondary">@Model.BillingType.ToString()</span></div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 font-weight-bold">@Html.DisplayNameFor(m => m.MaxStudents):</div>
-                    <div class="col-sm-8">@Model.MaxStudents</div>
-                </div>
+<div class="page-header-centered">
+    <div class="page-header-icon">
+        <i class="fas fa-eye"></i>
+    </div>
+    <h1 class="page-header-title">تفاصيل المجموعة: @Model.Name</h1>
+    <p class="page-header-subtitle">استعراض بيانات المجموعة والطلاب المقيدين بها</p>
+</div>
 
-                <div class="d-flex justify-content-between mt-4">
-                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning px-4">✏️ تعديل</a>
-                    <a asp-action="Index" class="btn btn-outline-secondary">⬅️ العودة للقائمة</a>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Group Summary Card -->
+        <div class="form-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold mb-1">@Model.Name</h3>
+                    <span class="badge-chip-subject me-2"><i class="fas fa-book-open"></i> @Model.SubjectName</span>
+                    <span class="text-muted"><i class="fas fa-chalkboard-teacher me-1"></i> المعلم: <strong>@Model.TeacherName</strong></span>
                 </div>
+                <div class="text-md-end">
+                    <span class="table-cell-currency fs-4 d-block">@Model.Price.ToString("C")</span>
+                    <small class="text-muted">طريقة التحصيل: @Model.BillingType.ToString()</small>
+                </div>
+            </div>
+
+            <div class="row g-3 text-center">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-4 bg-blue-subtle">
+                        <span class="d-block text-muted small">الحد الأقصى</span>
+                        <strong class="fs-4 text-primary">@Model.MaxStudents طالب</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-4 bg-success-subtle">
+                        <span class="d-block text-muted small">المسجلون حالياً</span>
+                        <strong class="fs-4 text-success">@Model.StudentCount طالب</strong>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-4 bg-warning-subtle">
+                        <span class="d-block text-muted small">الأماكن المتبقية</span>
+                        <strong class="fs-4 text-warning-custom">@(Model.MaxStudents - Model.StudentCount) مقعد</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between pt-4 mt-3 border-top">
+                <a asp-action="Index" class="btn btn-secondary-outline">
+                    <i class="fas fa-arrow-right me-1"></i> العودة للقائمة
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary-gradient px-4">
+                    <i class="fas fa-pen-to-square me-1"></i> تعديل المجموعة
+                </a>
+            </div>
+        </div>
+
+        <!-- Students Enrolled Card -->
+        <div class="custom-table-container">
+            <div class="custom-table-toolbar">
+                <h5 class="fw-bold mb-0"><i class="fas fa-users me-2 text-primary"></i> قائمة الطلاب المسجلين بالجروب (@Model.Students.Count)</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="col-w-80">م</th>
+                            <th class="text-end ps-3">اسم الطالب</th>
+                            <th>رقم الهاتف</th>
+                            <th>هاتف ولي الأمر</th>
+                            <th>الصف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Students.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">لا يوجد طلاب مسجلون في هذه المجموعة بعد.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @for (int i = 0; i < Model.Students.Count; i++)
+                            {
+                                var s = Model.Students[i];
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td class="text-end ps-3">
+                                        <span class="table-cell-name">@s.Name</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-cell-phone">@s.Phone</span>
+                                    </td>
+                                    <td>
+                                        <span class="table-cell-phone">@s.ParentPhone</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-chip-grade">@s.Grade</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

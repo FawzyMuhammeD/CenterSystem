@@ -26,13 +26,12 @@ namespace CenterSystem.Infrastructure.Configurations.Core
                 builder.Property(g => g.MaxStudents)
                        .IsRequired();
 
-                // 🔗 Teacher
                 builder.HasOne(g => g.Teacher)
                        .WithMany(t => t.Groups)
                        .HasForeignKey(g => g.TeacherId)
                        .OnDelete(DeleteBehavior.Restrict);
 
-                // 🔗 Subject
+                
                 builder.HasOne(g => g.Subject)
                        .WithMany(s => s.Groups)
                        .HasForeignKey(g => g.SubjectId)

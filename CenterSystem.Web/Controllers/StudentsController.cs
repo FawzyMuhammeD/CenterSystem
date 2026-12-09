@@ -1,25 +1,23 @@
-﻿using CenterSystem.Application.DTOs;
+using CenterSystem.Application.DTOs;
 using CenterSystem.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
 
 namespace CenterSystem.Web.Controllers
 {
-    [Authorize(Roles = "Admin")]
     public class StudentsController : Controller
     {
         private readonly IStudentService _studentService;
-     
+
 
         public StudentsController(IStudentService studentService)
         {
             _studentService = studentService;
-            
+
         }
 
         public async Task<IActionResult> Index(string search, int page = 1)
         {
-            int pageSize = 5;
+            const int pageSize = 10;
 
             var result = await _studentService.GetPagedAsync(search, page, pageSize);
 
@@ -35,62 +33,63 @@ namespace CenterSystem.Web.Controllers
 
         [HttpPost]
 
-        public async Task<IActionResult> Create(StudentDTO dto)
+        public async Task<IActionResult> Create(CreateStudentDTO dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);
-
-            await _studentService.AddAsync(dto);
+            await _studentService.CreateStudentAsync(dto);
             return RedirectToAction(nameof(Index));
-
         }
 
 
         public async Task<IActionResult> Edit(int id)
         {
-            var students = await _studentService.GetByIdAsync(id);
-            if (students == null) return NotFound();
-            return View(students);
+            var student = await _studentService
+                .GetStudentByIdAsync(id);
+            if (student is null)
+                throw new ArgumentNullException("Student not found");
+            return View(student);
         }
 
         [HttpPost]
-
-        public async Task<IActionResult> Edit(StudentDTO dto)
+        public async Task<IActionResult> Edit(UpdateStudentDTO dto)
         {
             if (!ModelState.IsValid)
                 return View(dto);
-
-            await _studentService.UpdateAsync(dto);
+            await _studentService.UpdateStudentAsync(dto);
             return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Delete(int id)
         {
-            var Students = await _studentService.GetByIdAsync(id);
-            return View(Students);
+            var Student = await _studentService.GetStudentByIdAsync(id);
+            if (Student is null)
+                throw new ArgumentNullException("Student not found");
+            return View(Student);
         }
 
         [HttpPost, ActionName("Delete")]
 
-        public async Task<IActionResult> DeleteConfirm(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _studentService.DeleteAsync(id);
+            await _studentService.DeleteStudentByIdAsync(id);
             return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Details(int id)
         {
-            var student = await _studentService.GetByIdAsync(id);
+            var student = await _studentService.GetStudentByIdAsync(id);
+            if (student is null)
+                return NotFound();
             return View(student);
         }
 
 
+        [HttpGet]
         public async Task<IActionResult> Search(string search, int page = 1)
         {
-            int pageSize = 5;
-
-            var result = await _studentService.GetPagedAsync(search, page, pageSize);
-
+            const int pageSize = 10;
+            var result = await _studentService.GetPagedAsync(search,page, pageSize);
             return PartialView("_StudentTable", result);
         }
 

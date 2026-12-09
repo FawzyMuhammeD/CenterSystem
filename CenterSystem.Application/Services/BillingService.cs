@@ -1,11 +1,11 @@
-﻿using CenterSystem.Application.DTOs;
+using CenterSystem.Application.DTOs;
 using CenterSystem.Application.Interfaces;
 using CenterSystem.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace CenterSystem.Application.Services
 {
-    public class BillingService
+    public class BillingService : IBillingService
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -13,16 +13,22 @@ namespace CenterSystem.Application.Services
         {
             _unitOfWork = unitOfWork;
         }
+
         public async Task<List<StudentBillingDTO>> CalculateFees(int groupId, DateTime from, DateTime to)
         {
-            var group = await _unitOfWork.Groups.GetByIdAsync(groupId);
+            var group = await _unitOfWork.Groups
+                .GetByIdAsync(groupId);
+
+            if (group is null)
+                throw new ArgumentException("Group not found");
 
             var data = await _unitOfWork.Attendances
                 .GetQueryable()
-                .Where(a => a.GroupId == groupId &&
-                            a.Date >= from &&
-                            a.Date <= to)
-                .GroupBy(a => new { a.StudentId, a.Student.Name })
+                .Where(a =>
+                a.GroupId == groupId &&
+                a.Date >= from &&
+                a.Date <= to)
+                .GroupBy(a => new { a.StudentId, Name = a.Student != null ? a.Student.Name : string.Empty })  
                 .Select(g => new
                 {
                     StudentName = g.Key.Name,
